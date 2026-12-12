@@ -9,8 +9,8 @@
 var NS="http://www.w3.org/2000/svg";
 var BOR=["DAR","HAR","MID","RED","STO"];
 var AREAS=["DAR","HAR","MID","RED","STO","NE","ENG"];
-var NM={DAR:"Darlington",HAR:"Hartlepool",MID:"Middlesbrough",RED:"Redcar & Cleveland",STO:"Stockton-on-Tees",NE:"North East (region, incl. Tees Valley)",ENG:"England"};
-var XLAB={DAR:"Darlington",HAR:"Hartlepool",MID:"Middlesbrough",RED:"Redcar",STO:"Stockton",NE:"North East (region, incl. Tees Valley)",ENG:"England"};
+var NM={DAR:"Darlington",HAR:"Hartlepool",MID:"Middlesbrough",RED:"Redcar & Cleveland",STO:"Stockton-on-Tees",NE:"North East",ENG:"England"};
+var XLAB={DAR:"Darlington",HAR:"Hartlepool",MID:"Middlesbrough",RED:"Redcar",STO:"Stockton",NE:"North East",ENG:"England"};
 var LA_HEX={DAR:"#900030",HAR:"#248000",MID:"#EF8A00",RED:"#217887",STO:"#1D8AD7"};
 var LA_HEX_D={DAR:"#C24A72",HAR:"#5AAE3A",MID:"#F2A133",RED:"#4FA3B2",STO:"#5AAEE6"};
 var LA_TOKEN={DAR:"--la-darlington",HAR:"--la-hartlepool",MID:"--la-middlesbrough",RED:"--la-redcar-cleveland",STO:"--la-stockton"};

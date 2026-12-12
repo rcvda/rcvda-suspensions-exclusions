@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       RCVDA Suspensions & Exclusions
  * Description:       Living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities, via the [rcvda_suspensions_exclusions] shortcode. KPI tiles, hand-built SVG charts (suspension rate, permanent-exclusion rate, % of pupils suspended at least once, trend, by phase, by reason family, by sex, free school meals and SEN, and days of learning lost) and a GSS-keyed choropleth of suspension rate — read live from the public open-data repo over the jsDelivr CDN, with automatic fallback to a bundled copy. Data lives in rcvda/tees-valley-suspensions-exclusions.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Author:            RCVDA
  * License:           GPL-2.0-or-later
  * Text Domain:       rcvda-suspensions-exclusions
@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RCVDA_SX_VER', '0.1.0' );
+define( 'RCVDA_SX_VER', '0.1.1' );
 define( 'RCVDA_SX_URL', plugin_dir_url( __FILE__ ) );
 define( 'RCVDA_SX_DIR', plugin_dir_path( __FILE__ ) );
 
