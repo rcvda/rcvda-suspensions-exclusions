@@ -4,17 +4,18 @@ Plugin-level tracker for `rcvda-suspensions-exclusions` (per the Web Platform sp
 items live in the plugin's own repo, not the platform-wide tracker). Numbers are local to this file
 (**N** prefix).
 
-**Last updated:** 11 December 2026 — initial release (0.1.0).
+**Last updated:** 13 December 2026.
 
 ## N1. Glossary terms — add suspensions/exclusions language to the canonical glossary
 
-**Status:** OUTSTANDING (depends on Peter's approval + push).
+**Status:** DONE (13/12/2026).
 
-The dashboard wires glossary terms from the shared `rcvda-glossary`. Only `fsm-ever` and
-`persistent-absence` existed there; the suspensions/exclusions terms (suspension, permanent exclusion,
-suspension rate, one-plus-suspension rate, persistent disruptive behaviour, EHC plan, SEN support,
-free school meals) were drafted for addition. Apply them to `glossary.yml`, rebuild, and push per the
-Glossary-Add-Terms routine; until then those terms fall back to the bundled glossary copy.
+The suspensions/exclusions terms (suspension, permanent exclusion, suspension rate, one-plus-suspension
+rate, persistent disruptive behaviour, EHC plan, SEN support, free school meals) were added to the
+shared `rcvda-glossary` (`glossary.yml`), rebuilt and pushed; the live jsDelivr `rcvda` feed carries
+them. `free-school-meals` already existed under the `fpt` scope; on 13/12/2026 its scope was extended
+to also cover `rcvda`, `clr`, `bof` so the dashboard resolves it from the `rcvda` feed (rcvda feed →
+200 terms). Rebuild + push per the Glossary-Add-Terms routine; purge jsDelivr if needed.
 
 ## N2. Rebind permanent-exclusion reasons (deferred)
 
