@@ -93,3 +93,8 @@ html[data-theme="dark"] .sxtip{background:#e8eef6;color:#0a1322;border-color:rgb
 .rcvda-sx .covtbl .bn{display:flex;align-items:center;gap:8px;font-weight:600}
 .rcvda-sx .covtbl .bn i{width:10px;height:14px;border-radius:3px}
 .rcvda-sx .loading{color:var(--n-muted);font-size:13px;padding:20px}
+.rcvda-sx .borkey .yearctl{display:inline-flex;align-items:center;gap:7px}
+.rcvda-sx .borkey .yearctl label{font-weight:700;color:var(--n-ink)}
+.rcvda-sx .borkey .yearsel{font:inherit;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:9px;background:var(--n-panel);color:var(--n-ink);border:1px solid var(--n-line);cursor:pointer}
+.rcvda-sx .borkey .yearsel:hover{border-color:var(--n-muted)}
+.rcvda-sx .borkey .yearsel:focus-visible{outline:2px solid var(--gl-link);outline-offset:1px}

@@ -1,9 +1,11 @@
 /* RCVDA Suspensions & Exclusions dashboard — front end. Hand-built inline SVG, no external libraries.
- * Loads suspensions-exclusions-data.json (jsDelivr live, bundled fallback), resolves borough colours
- * from rcvda-core tokens (DESIGN.md hex fallback), tracks dark mode, renders KPIs, SVG charts and a
- * GSS-keyed choropleth. Every categorical panel compares five boroughs with North East and England
- * benchmarks. Borough identity colours for place; UK Government Analysis Function palette for
- * non-identity series; AF single-hue grey sequential for the choropleth. Redcar & Cleveland spotlit. */
+ * Loads the year-aware suspensions-exclusions-data.json (jsDelivr live, bundled fallback), resolves
+ * borough colours from rcvda-core tokens (DESIGN.md hex fallback), tracks dark mode, and renders a
+ * YEAR-AWARE dashboard: a year selector drives the KPIs, bar panels and choropleth; trend charts show
+ * the full series with the selected year marked. Every rate carries its underlying numbers (numerator
+ * and denominator) in KPI sub-lines, every chart tooltip and the map. Every source citation is routed
+ * through one source->URL registry. Five boroughs with North East and England benchmarks; Redcar &
+ * Cleveland spotlit. */
 (function(){
 "use strict";
 var NS="http://www.w3.org/2000/svg";
@@ -20,6 +22,14 @@ var AF_L=["#12436D","#28A197","#801650","#F46A25","#3D3D3D","#A285D1"];
 var AF_D=["#6BA8D9","#39C2B0","#CC5E8F","#F5894F","#BFBFBF","#C3A9E8"];
 var DRAMP=["#e6e6e6","#b0b0b0","#727272","#333333"];
 var MAPPLATE="#f3f5f8";
+
+/* ---- source registry: one place maps a source name to its URL ---- */
+var SRC_REG=[
+  ["DfE Suspensions and permanent exclusions in England","https://explore-education-statistics.service.gov.uk/find-statistics/suspensions-and-permanent-exclusions-in-england"],
+  ["ONS Local Authority Districts","https://geoportal.statistics.gov.uk/datasets/ons::local-authority-districts-december-2024-boundaries-uk-bgc/about"]
+];
+function linkSrc(s){for(var i=0;i<SRC_REG.length;i++){var n=SRC_REG[i][0],u=SRC_REG[i][1];if(u&&s.indexOf(n)>=0){s=s.split(n).join('<a href="'+u+'" target="_blank" rel="noopener">'+n+'</a>');}}return s;}
+
 var VIC={
   "octagon-alert":'<path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
@@ -43,8 +53,17 @@ function af(i){return (dark()?AF_D:AF_L)[i];}
 function uiC(host){var cs=getComputedStyle(host);return{ink:cs.getPropertyValue("--n-ink").trim()||"#0e1f40",muted:cs.getPropertyValue("--n-muted").trim()||"#5a6b86",line:cs.getPropertyValue("--n-line").trim()||"#d9e0ea"};}
 function el(tag,at){var e=document.createElementNS(NS,tag);if(at)for(var k in at)e.setAttribute(k,at[k]);return e;}
 function commas(n){return n==null?"\u2014":Number(n).toLocaleString();}
+function pctf(v){return v==null?"\u2014":(Math.round(v*100)/100)+"%";}
 function hx(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 function lerp(stops,t){t=Math.max(0,Math.min(1,t));var x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i,a=hx(stops[i]),b=hx(stops[i+1]);return"rgb("+Math.round(a[0]+(b[0]-a[0])*f)+","+Math.round(a[1]+(b[1]-a[1])*f)+","+Math.round(a[2]+(b[2]-a[2])*f)+")";}
+
+/* numerator/denominator clause for a tooltip, e.g. " \u00b7 6,835 suspensions of 20,706 pupils" */
+function cntClause(num,den,unit,denunit){
+  if(num==null)return "";
+  var s=" \u00b7 "+commas(num)+(unit?(" "+unit):"");
+  if(den!=null)s+=" of "+commas(den)+(denunit?(" "+denunit):"");
+  return s;
+}
 
 /* ---- tooltip ---- */
 var TIP;
@@ -66,7 +85,7 @@ function axes(svg,host,lo,hi,fmt,cats,rot){
     var tx=el("text",{x:PADL-5,y:y+3.5,"text-anchor":"end",fill:c.muted,"font-size":9});tx.textContent=fmt(tv);svg.appendChild(tx);
   });
   if(cats)cats.forEach(function(lab,i){
-    if(!rot&&cats.length>7&&i%2!==0&&i!==cats.length-1)return;
+    if(!rot&&cats.length>8){var _st=Math.ceil(cats.length/7);if(i%_st!==0&&i!==cats.length-1)return;}
     var x=PADL+(i+0.5)/cats.length*pw,y=VBH-PADB+(rot?11:13);
     var a={x:x,y:y,fill:c.muted,"font-size":rot?8.5:9,"text-anchor":rot?"end":"middle"};
     if(rot)a.transform="rotate(-30 "+x.toFixed(1)+" "+y.toFixed(1)+")";
@@ -75,25 +94,30 @@ function axes(svg,host,lo,hi,fmt,cats,rot){
   return{pw:pw,ph:ph,x0:PADL,y0:PADT+ph,yFor:function(v){return PADT+ph-(v-lo)/(hi-lo)*ph;}};
 }
 function newSvg(host){var s=el("svg",{viewBox:"0 0 "+VBW+" "+VBH,class:"chart",role:"img"});host.innerHTML="";host.appendChild(s);return s;}
+function emptyPanel(host,msg){var c=uiC(host);var s=el("svg",{viewBox:"0 0 "+VBW+" "+VBH,class:"chart",role:"img"});host.innerHTML="";host.appendChild(s);var t=el("text",{x:VBW/2,y:VBH/2,"text-anchor":"middle",fill:c.muted,"font-size":12});t.textContent=msg;s.appendChild(t);}
+function allNull(arr){return arr.every(function(v){return v==null;});}
 
-function barChart(host,o){ /* o:{val:{area:v}, cnt?:{area:n}, pct, unit} 5 boroughs + NE + England */
-  var vals=AREAS.map(function(a){return o.val[a];}),s=newSvg(host),hi=niceMax(Math.max.apply(null,vals.filter(function(x){return x!=null;}))),
+function barChart(host,o){ /* o:{val:{area:v}, num:{area:n}, den:{area:n}, unit, denunit, pct, vsuffix} */
+  var vals=AREAS.map(function(a){return o.val[a];});
+  if(allNull(vals)){emptyPanel(host,o.empty||"No data for this year");return;}
+  var s=newSvg(host),hi=niceMax(Math.max.apply(null,vals.filter(function(x){return x!=null;}))),
       A=axes(s,host,0,hi,function(v){return (Math.round(v*10)/10)+(o.pct?"%":"");},AREAS.map(function(a){return XLAB[a];}),true);
   var bw=A.pw/AREAS.length*0.62;
   AREAS.forEach(function(a,i){
     var v=o.val[a];if(v==null)return;
     var x=A.x0+(i+0.5)/AREAS.length*A.pw-bw/2,y=A.yFor(v),h=A.y0-y;
     var r=el("rect",{x:x,y:y,width:bw,height:Math.max(0,h),rx:3,fill:areaCol(a),"fill-opacity":dimA(host,a)});
-    if(isBench(a))r.setAttribute("stroke-dasharray","0");
-    var cnt=(o.cnt&&o.cnt[a]!=null)?(" \u00b7 "+commas(o.cnt[a])+" "+(o.unit||"")):"";
-    hoverable(r,host,"<b>"+NM[a]+"</b>: "+v+(o.pct?"%":"")+cnt);
+    var num=o.num&&o.num[a],den=o.den&&o.den[a];
+    var vtxt=v+(o.pct?"%":"")+(o.vsuffix||"");
+    hoverable(r,host,"<b>"+NM[a]+"</b>: "+vtxt+cntClause(num==null?null:num,den==null?null:den,o.unit,o.denunit));
     s.appendChild(r);
   });
 }
-function groupedBar(host,o){ /* o:{groups:[{label,color,vals:[7 aligned AREAS]}], pct, unit} */
+function groupedBar(host,o){ /* o:{groups:[{label,color,vals,num,den}], pct, unit, denunit} vals/num/den aligned to AREAS */
   var hid=hidOf(host),vis=o.groups.filter(function(g){return !hid[g.label];});
   var all=[];(vis.length?vis:o.groups).forEach(function(g){all=all.concat(g.vals.filter(function(x){return x!=null;}));});
-  var s=newSvg(host),hi=niceMax(Math.max.apply(null,all.length?all:[0])),
+  if(!all.length){emptyPanel(host,o.empty||"No data for this year");legend(host,o.groups.map(function(g){return{label:g.label,color:g.color};}));return;}
+  var s=newSvg(host),hi=niceMax(Math.max.apply(null,all)),
       A=axes(s,host,0,hi,function(v){return (Math.round(v*10)/10)+(o.pct?"%":"");},AREAS.map(function(a){return XLAB[a];}),true);
   var gw=A.pw/AREAS.length*0.66,bw=gw/(vis.length||1);
   AREAS.forEach(function(a,ai){
@@ -102,24 +126,29 @@ function groupedBar(host,o){ /* o:{groups:[{label,color,vals:[7 aligned AREAS]}]
       var v=g.vals[ai];if(v==null)return;
       var x=gx+j*bw,y=A.yFor(v),h=A.y0-y;
       var r=el("rect",{x:x,y:y,width:bw-1,height:Math.max(0,h),rx:2,fill:g.color,"fill-opacity":dimA(host,a)});
-      var cnt="";
-      hoverable(r,host,"<b>"+NM[a]+" \u2014 "+g.label+"</b>: "+v+(o.pct?"%":"")+cnt);
+      var num=g.num?g.num[ai]:null,den=g.den?g.den[ai]:null;
+      hoverable(r,host,"<b>"+NM[a]+" \u2014 "+g.label+"</b>: "+v+(o.pct?"%":"")+cntClause(num,den,o.unit,o.denunit));
       s.appendChild(r);
     });
   });
   legend(host,o.groups.map(function(g){return{label:g.label,color:g.color};}));
 }
-function lineChart(host,o){ /* o:{labels, series:[{label,color,values,dash}], pct} */
+function lineChart(host,o){ /* o:{labels, series:[{label,color,values,counts,dens,dash}], pct, unit, denunit, markIdx} */
   var hid=hidOf(host),_bn={};BOR.forEach(function(b){_bn[NM[b]]=1;});
   var vis=o.series.filter(function(se){return !hid[se.label];});
   var all=[];vis.forEach(function(se){all=all.concat(se.values.filter(function(x){return x!=null;}));});if(!all.length)all=[0];
   var lo=o.zero?0:Math.floor(Math.min.apply(null,all)),hi=Math.ceil(Math.max.apply(null,all));if(hi-lo<2){hi=lo+2;}
   var s=newSvg(host),A=axes(s,host,lo,hi,function(v){return (Math.round(v*10)/10)+(o.pct?"%":"");},o.labels,false);
+  var xAt=function(i){return A.x0+(i/(o.labels.length-1))*A.pw;};
+  if(o.markIdx!=null&&o.markIdx>=0){var mc=uiC(host);var mx=xAt(o.markIdx);s.appendChild(el("line",{x1:mx,y1:PADT,x2:mx,y2:A.y0,stroke:mc.muted,"stroke-width":1,"stroke-dasharray":"2 3","stroke-opacity":0.7}));
+    var _ma=(o.markIdx>=o.labels.length-2)?"end":(o.markIdx<=1?"start":"middle");var ml=el("text",{x:mx,y:PADT-2,"text-anchor":_ma,fill:mc.muted,"font-size":8.5});ml.textContent=o.labels[o.markIdx];s.appendChild(ml);}
   vis.forEach(function(se){
     var _s=selOf(host),op=(_s&&_bn[se.label]&&se.label!==NM[_s])?0.16:1;
-    var d="";se.values.forEach(function(v,i){if(v==null)return;var x=A.x0+(i/(o.labels.length-1))*A.pw,y=A.yFor(v);d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);});
+    var d="";se.values.forEach(function(v,i){if(v==null)return;var x=xAt(i),y=A.yFor(v);d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);});
     s.appendChild(el("path",{d:d,fill:"none",stroke:se.color,"stroke-width":se.dash?1.4:2,"stroke-dasharray":se.dash||"","stroke-linejoin":"round","stroke-opacity":op}));
-    if(!se.dash)se.values.forEach(function(v,i){if(v==null)return;var x=A.x0+(i/(o.labels.length-1))*A.pw,y=A.yFor(v);var ci=el("circle",{cx:x,cy:y,r:2.6,fill:se.color,"fill-opacity":op});hoverable(ci,host,"<b>"+se.label+"</b> "+o.labels[i]+": "+v+(o.pct?"%":""));s.appendChild(ci);});
+    if(!se.dash)se.values.forEach(function(v,i){if(v==null)return;var x=xAt(i),y=A.yFor(v);var big=(i===o.markIdx);var ci=el("circle",{cx:x,cy:y,r:big?4:2.6,fill:se.color,"fill-opacity":op,stroke:big?"#fff":"none","stroke-width":big?1.4:0});
+      var num=se.counts?se.counts[i]:null,den=se.dens?se.dens[i]:null;
+      hoverable(ci,host,"<b>"+se.label+"</b> "+o.labels[i]+": "+v+(o.pct?"%":"")+cntClause(num,den,o.unit,o.denunit));s.appendChild(ci);});
   });
   var _x=o.series.filter(function(se){return !_bn[se.label];});
   if(_x.length)legend(host,_x.map(function(se){return{label:se.label,color:se.color};}));
@@ -137,101 +166,139 @@ function makeProj(geo,W,H,pad){var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;geo.feature
 function pathD(g,proj){var d="";function r(ring){ring.forEach(function(c,i){var p=proj(c[0],c[1]);d+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1);});d+="Z";}if(g.type==="Polygon")g.coordinates.forEach(r);else if(g.type==="MultiPolygon")g.coordinates.forEach(function(p){p.forEach(r);});return d;}
 function polyArea(g){function ra(r){var a=0;for(var i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return Math.abs(a/2);}var t=0;if(g.type==="Polygon")g.coordinates.forEach(function(r){t+=ra(r);});else if(g.type==="MultiPolygon")g.coordinates.forEach(function(p){p.forEach(function(r){t+=ra(r);});});return t;}
 function centroid(g,proj){var sx=0,sy=0,n=0;eachCoord(g,function(lo,la){var p=proj(lo,la);sx+=p[0];sy+=p[1];n++;});return[sx/n,sy/n];}
-function choropleth(host,geo,D,sel){
-  var hl=D.headline,rate=hl.susp_rate;
+function choropleth(host,geo,D,y,sel){
+  var rate={},cnt={},rnk=D.rank.pos,lan=D.rank.la_n[y];
+  BOR.forEach(function(b){rate[b]=D.headline.susp.rate[b][y];cnt[b]=D.headline.susp.num[b][y];});
+  var engRate=D.headline.susp.rate.ENG[y],neRate=D.headline.susp.rate.NE[y];
   var W=760,H=440,s=el("svg",{viewBox:"0 0 "+W+" "+H,class:"chart",role:"img","aria-label":"Tees Valley boroughs by school suspension rate"});
   host.innerHTML="";host.appendChild(s);
   s.appendChild(el("rect",{x:0,y:0,width:W,height:H,rx:10,fill:MAPPLATE}));
-  var proj=makeProj(geo,W,H,14),lo=hl.eng.susp,hi=Math.max.apply(null,BOR.map(function(b){return rate[b];}));
+  var proj=makeProj(geo,W,H,14),ratesV=BOR.map(function(b){return rate[b];}).filter(function(x){return x!=null;});
+  var lo=(engRate!=null?engRate:Math.min.apply(null,ratesV)),hi=Math.max.apply(null,ratesV.length?ratesV:[1]);if(hi<=lo)hi=lo+1;
   var feats=geo.features.slice().map(function(f){var code=GSSNM[f.properties.LAD26CD];return{f:f,code:code,a:polyArea(f.geometry)};}).filter(function(x){return x.code;});
   feats.sort(function(a,b){return b.a-a.a;});
   feats.forEach(function(x){var dm=(sel&&x.code!==sel);
-    var v=rate[x.code],t=(v-lo)/(hi-lo),fill=lerp(DRAMP,t),border=laCol(x.code);
+    var v=rate[x.code],t=(v==null?0:(v-lo)/(hi-lo)),fill=v==null?"#dcdcdc":lerp(DRAMP,t),border=laCol(x.code);
     var p=el("path",{d:pathD(x.f.geometry,proj),fill:fill,"fill-opacity":dm?0.3:0.9,stroke:border,"stroke-width":dm?1.2:2.6,"stroke-opacity":dm?0.4:1,"stroke-linejoin":"round"});
-    hoverable(p,host,"<b>"+NM[x.code]+"</b>: "+v+"% suspension rate \u00b7 "+commas(hl.susp_count[x.code])+" suspensions \u00b7 #"+hl.rank[x.code]+" of "+hl.la_n+" LAs");
+    var rkt=(rnk[x.code]&&rnk[x.code][y]!=null)?(" \u00b7 #"+rnk[x.code][y]+" of "+commas(lan)+" LAs"):"";
+    hoverable(p,host,"<b>"+NM[x.code]+"</b>: "+pctf(v)+cntClause(cnt[x.code],null,"suspensions")+rkt);
     s.appendChild(p);
     var cen=centroid(x.f.geometry,proj);
-    var lab=el("text",{x:cen[0],y:cen[1]+3,"text-anchor":"middle","font-size":13,"font-weight":"700",fill:"#1a1a1a","fill-opacity":dm?0.35:0.95});lab.textContent=v+"%";s.appendChild(lab);
+    var lab=el("text",{x:cen[0],y:cen[1]+3,"text-anchor":"middle","font-size":13,"font-weight":"700",fill:"#1a1a1a","fill-opacity":dm?0.35:0.95});lab.textContent=(v==null?"\u2014":v+"%");s.appendChild(lab);
   });
 }
 
 /* ---- data load ---- */
 function loadJSON(src,fb){return fetch(src,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fb?fetch(fb,{cache:"no-store"}).then(function(r){return r.json();}):Promise.reject();});}
 
-/* ---- render ---- */
+/* ---- render helpers ---- */
 function kpi(k,v,n){return '<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>';}
-var SRCLINKS=[["DfE Suspensions and permanent exclusions in England","https://explore-education-statistics.service.gov.uk/find-statistics/suspensions-and-permanent-exclusions-in-england"]];
-function linkSrc(s){for(var i=0;i<SRCLINKS.length;i++){var n=SRCLINKS[i][0],u=SRCLINKS[i][1];if(s.indexOf(n)>=0){s=s.split(n).join('<a href="'+u+'" target="_blank" rel="noopener">'+n+'</a>');}}return s;}
 function panel(id,title,sub,src){return '<div class="panel"><h3>'+title+'</h3><p class="sub">'+sub+'</p><div class="chart-host" id="'+id+'"></div><p class="src">Source: '+linkSrc(src)+'</p></div>';}
-function amap(bmap,ne,eng){var m={};BOR.forEach(function(b){m[b]=bmap[b];});m.NE=ne;m.ENG=eng;return m;}
-function aarr(bmap,idx,ne,eng){return AREAS.map(function(a){return a==="NE"?ne[idx]:a==="ENG"?eng[idx]:bmap[a][idx];});}
+function atY(obj,y){var m={};AREAS.forEach(function(a){m[a]=obj[a]?obj[a][y]:null;});return m;}          /* {AREA:[..]} -> {AREA:val} */
+function arrY(obj,y){return AREAS.map(function(a){return obj[a]?obj[a][y]:null;});}                        /* {AREA:[..]} -> [vals aligned AREAS] */
+function phArr(D,pk,field,y){return AREAS.map(function(a){return D.phase[a][pk][field][y];});}
+function chArr(D,grp,lab,field,y){return AREAS.map(function(a){var c=D.characteristics[grp][a][lab];return c?c[field][y]:null;});}
+function reArr(D,fam,field,y){return AREAS.map(function(a){var r=D.reasons[a];return field==="all"?r.all[y]:r[field][fam][y];});}
 
 function render(host,D,geo){
-  var hl=D.headline,rel=D.meta.release,ph=D.by_phase,rs=D.reasons,ch=D.characteristics,dy=D.days;
+  var M=D.meta,YRS=M.years,y=host._yr,rel=M.release,yl=YRS[y];
+  var H=D.headline,sel=host._sel;
   var SRC="DfE Suspensions and permanent exclusions in England, "+rel;
+  var isLatest=(y===M.latest_index);
+  // KPI sub-lines carry the underlying numbers (numerator + denominator)
+  var rRate=H.susp.rate.RED[y],rNum=H.susp.num.RED[y],rDen=H.susp.den.RED[y];
+  var opNum=H.one_plus.num.RED[y],peNum=H.perm.num.RED[y];
+  var rnk=(D.rank.pos.RED[y]!=null)?("#"+D.rank.pos.RED[y]+" of "+commas(D.rank.la_n[y])+" LAs"):"rank n/a";
+  var kSusp=pctf(rRate)==="\u2014"?"\u2014":(rRate+"%");
+  var reasonNote=(D.reasons.basis[y]==="single")
+    ?"Before 2020/21 each suspension had a single recorded reason; the shares below are of all suspensions."
+    :"From 2020/21 DfE records up to three reasons per suspension, so shares are of all suspensions and need not sum to 100%.";
+
   host.innerHTML=
     (host.getAttribute("data-title")?'<h1>'+host.getAttribute("data-title")+'</h1>':'')+
-    '<p class="lede">School suspensions and permanent exclusions across the five Tees Valley authorities, each compared with the North East region (the DfE statistical region, which includes Tees Valley) and England, from the DfE local-authority tables ('+rel+'). Redcar &amp; Cleveland is spotlit by default; use the borough key to focus any authority, or "Tees Valley" to compare.</p>'+
-    '<div class="borkey" role="group" aria-label="Focus a borough"><span class="borkey-lab">Boroughs</span>'+
-      '<button type="button" class="borchip'+(host._sel?"":" is-active")+'" data-bor="" aria-pressed="'+(host._sel?"false":"true")+'">Tees Valley</button>'+
-      BOR.map(function(b){var on=host._sel===b;return '<button type="button" class="borchip'+(on?" is-active":"")+'" data-bor="'+b+'" aria-pressed="'+(on?"true":"false")+'"><i style="background:'+laCol(b)+'"></i>'+NM[b]+'</button>';}).join("")+
+    '<p class="lede">School suspensions and permanent exclusions across the five Tees Valley authorities, each compared with the North East region (the DfE statistical region, which includes Tees Valley) and England. Figures are from the DfE local-authority tables, which restate every year back to 2006/07 \u2014 use the year selector to move through the series. Redcar &amp; Cleveland is spotlit by default; use the borough key to focus an authority, or "Tees Valley" to compare.</p>'+
+    '<div class="borkey" role="group" aria-label="Controls">'+
+      '<span class="yearctl"><label for="'+host.id+'-yr">Year</label>'+
+        '<select id="'+host.id+'-yr" class="yearsel" aria-label="Academic year">'+
+        YRS.map(function(lab,i){return '<option value="'+i+'"'+(i===y?' selected':'')+'>'+lab+(i===M.latest_index?' (latest)':'')+'</option>';}).join("")+
+        '</select></span>'+
+      '<span class="borkey-lab">Boroughs</span>'+
+      '<button type="button" class="borchip'+(sel?"":" is-active")+'" data-bor="" aria-pressed="'+(sel?"false":"true")+'">Tees Valley</button>'+
+      BOR.map(function(b){var on=sel===b;return '<button type="button" class="borchip'+(on?" is-active":"")+'" data-bor="'+b+'" aria-pressed="'+(on?"true":"false")+'"><i style="background:'+laCol(b)+'"></i>'+NM[b]+'</button>';}).join("")+
     '</div>'+
     '<div class="kpis">'+
-      kpi("Redcar &amp; Cleveland suspension rate",hl.susp_rate.RED+"%","#"+hl.rank.RED+" of "+hl.la_n+" LAs in England \u00b7 NE region "+hl.ne.susp+"% \u00b7 England "+hl.eng.susp+"%")+
-      kpi("Pupils suspended at least once",hl.one_plus_rate.RED+"%","Redcar &amp; Cleveland \u00b7 NE region "+hl.ne.one_plus+"% \u00b7 England "+hl.eng.one_plus+"%")+
-      kpi("Permanent exclusion rate",hl.perm_rate.RED+"%","Redcar &amp; Cleveland \u00b7 NE region "+hl.ne.perm+"% \u00b7 England "+hl.eng.perm+"%")+
-      kpi("Latest release",rel,"DfE suspensions &amp; exclusions")+
+      kpi("Redcar &amp; Cleveland suspension rate",kSusp,cntClause(rNum,rDen,"suspensions","pupils").replace(/^ \u00b7 /,"")+" \u00b7 "+rnk+" \u00b7 NE "+pctf(H.susp.rate.NE[y])+" \u00b7 England "+pctf(H.susp.rate.ENG[y]))+
+      kpi("Pupils suspended at least once",pctf(H.one_plus.rate.RED[y]),commas(opNum)+" pupils (Redcar &amp; Cleveland) \u00b7 NE "+pctf(H.one_plus.rate.NE[y])+" \u00b7 England "+pctf(H.one_plus.rate.ENG[y]))+
+      kpi("Permanent exclusion rate",pctf(H.perm.rate.RED[y]),commas(peNum)+" exclusions (Redcar &amp; Cleveland) \u00b7 NE "+pctf(H.perm.rate.NE[y])+" \u00b7 England "+pctf(H.perm.rate.ENG[y]))+
+      kpi("Year shown",yl,isLatest?"latest DfE release":("latest available: "+rel))+
     '</div>'+
     '<div class="band"><h3>'+vicon("octagon-alert")+'Suspensions</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-rate","Suspension rate, "+rel,"Suspensions as a share of pupils, each authority against the North East and England. The five include the highest LA in England.",SRC)+
-      panel("c-trend","Suspension rate over time","Local-authority suspension rate with North East and England, 2015/16 onward. The 2019/20 and 2020/21 dips reflect COVID school closures.",SRC)+
-      panel("c-oneplus","Pupils suspended at least once","The share of pupils with one or more suspensions \u2014 how many children are affected, not how many suspensions.",SRC)+
-      panel("c-phase","By school phase","Suspension rate in primary, secondary and special schools \u2014 the pressure sits in secondary.",SRC)+
+      panel("c-rate","Suspension rate, "+yl,"Suspensions as a share of pupils, each authority against the North East and England.",SRC)+
+      panel("c-trend","Suspension rate over time","Local-authority suspension rate with North East and England, 2006/07 onward; "+yl+" is marked. The 2019/20 and 2020/21 dips reflect COVID school closures.",SRC)+
+      panel("c-oneplus","Pupils suspended at least once, "+yl,"The share of pupils with one or more suspensions \u2014 how many children are affected, not how many suspensions.",SRC)+
+      panel("c-phase","By school phase, "+yl,"Suspension rate in primary, secondary and special schools \u2014 the pressure sits in secondary.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("octagon-alert")+'Permanent exclusions</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-perm","Permanent exclusion rate, "+rel,"Permanent exclusions as a share of pupils \u2014 rarer than suspension, and above England across the boroughs.",SRC)+
+      panel("c-perm","Permanent exclusion rate, "+yl,"Permanent exclusions as a share of pupils \u2014 rarer than suspension.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("layers")+'Why \u2014 reasons</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-reasons","Reasons for suspension","DfE records up to seventeen reasons; grouped here into three families. Persistent disruptive behaviour dominates locally more than nationally.",SRC)+
+      panel("c-reasons","Reasons for suspension, "+yl,"DfE reasons grouped into three families. "+reasonNote,SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("users-round")+'Who \u2014 characteristics</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-sex","By sex","Suspension rate for boys and girls.",SRC)+
-      panel("c-fsm","By free school meals","Pupils eligible for free school meals against those not eligible.",SRC)+
-      panel("c-sen","By special educational needs","Pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
+      panel("c-sex","By sex, "+yl,"Suspension rate for boys and girls.",SRC)+
+      panel("c-fsm","By free school meals, "+yl,"Pupils eligible for free school meals against those not eligible.",SRC)+
+      panel("c-sen","By special educational needs, "+yl,"Pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("calendar-clock")+'Learning lost</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-days","Days of learning lost per suspended pupil","Average school days a suspended pupil misses across the year \u2014 total suspension days divided by pupils suspended at least once.",SRC)+
+      panel("c-days","Days of learning lost per suspended pupil, "+yl,"Average school days a suspended pupil misses across the year. Collected from 2013/14.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("map-pin")+'Where \u2014 suspension rate</h3><div class="rule"></div></div>'+
     '<div class="maprow">'+
-      '<div class="panel wide"><h3>Suspension rate across Tees Valley</h3><p class="sub">Borough shading = suspension rate (need), floor = England ('+hl.eng.susp+'%); North East region '+hl.ne.susp+'%. Darker is higher. Boundaries ONS LAD (GSS-keyed).</p>'+
+      '<div class="panel wide"><h3>Suspension rate across Tees Valley, '+yl+'</h3><p class="sub">Borough shading = suspension rate (need), floor = England ('+pctf(H.susp.rate.ENG[y])+'); North East region '+pctf(H.susp.rate.NE[y])+'. Darker is higher. Boundaries ONS LAD (GSS-keyed).</p>'+
         '<div class="mapwrap"><div class="chart-host" id="c-map"></div></div>'+
         '<div class="legend" id="map-leg"></div>'+
-        '<p class="src">Source: '+linkSrc(SRC+'. Boundaries ONS LAD (GSS-keyed).')+'</p></div>'+
+        '<p class="src">Source: '+linkSrc(SRC)+'. Boundaries '+linkSrc("ONS Local Authority Districts")+' (GSS-keyed).</p></div>'+
     '</div>'+
     '<div class="band"><h3>'+vicon("library")+'Glossary</h3><div class="rule"></div></div>'+
     '<div class="glosswrap" id="c-gloss"></div>'+
     '<div class="foot">'+vicon("database",16)+'<div><b>A living dashboard.</b> Figures are read from the open-data repo <a href="https://github.com/rcvda/tees-valley-suspensions-exclusions" target="_blank" rel="noopener">rcvda/tees-valley-suspensions-exclusions</a> and refresh as new DfE releases are folded in; terms are defined in the shared <a href="https://github.com/rcvda/rcvda-glossary" target="_blank" rel="noopener">RCVDA glossary</a>. Underlying DfE data under the Open Government Licence v3.0; compiled by RCVDA (data CC BY 4.0).</div></div>';
 
-  barChart(host.querySelector("#c-rate"),{val:amap(hl.susp_rate,hl.ne.susp,hl.eng.susp),cnt:hl.susp_count,unit:"suspensions",pct:true});
-  lineChart(host.querySelector("#c-trend"),{labels:D.by_year.yr,pct:true,series:BOR.map(function(b){return{label:NM[b],color:laCol(b),values:D.by_year.susp[b]};}).concat([{label:"North East (region)",color:areaCol("NE"),values:D.by_year.susp.NE,dash:"2 3"},{label:"England",color:areaCol("ENG"),values:D.by_year.susp.ENG,dash:"5 4"}])});
-  barChart(host.querySelector("#c-oneplus"),{val:amap(hl.one_plus_rate,hl.ne.one_plus,hl.eng.one_plus),pct:true});
-  groupedBar(host.querySelector("#c-phase"),{pct:true,groups:[{label:"Primary",color:af(0),vals:aarr(ph.susp,0,ph.ne,ph.eng)},{label:"Secondary",color:af(1),vals:aarr(ph.susp,1,ph.ne,ph.eng)},{label:"Special",color:af(2),vals:aarr(ph.susp,2,ph.ne,ph.eng)}]});
-  barChart(host.querySelector("#c-perm"),{val:amap(hl.perm_rate,hl.ne.perm,hl.eng.perm),cnt:hl.perm_count,unit:"exclusions",pct:true});
-  groupedBar(host.querySelector("#c-reasons"),{pct:true,groups:[{label:rs.families[0],color:af(0),vals:aarr(rs.pct,0,rs.ne,rs.eng)},{label:rs.families[1],color:af(3),vals:aarr(rs.pct,1,rs.ne,rs.eng)},{label:rs.families[2],color:af(4),vals:aarr(rs.pct,2,rs.ne,rs.eng)}]});
-  groupedBar(host.querySelector("#c-sex"),{pct:true,groups:[{label:"Male",color:af(0),vals:aarr(ch.sex,0,ch.ne_sex,ch.eng_sex)},{label:"Female",color:af(3),vals:aarr(ch.sex,1,ch.ne_sex,ch.eng_sex)}]});
-  groupedBar(host.querySelector("#c-fsm"),{pct:true,groups:[{label:"FSM-eligible",color:af(1),vals:aarr(ch.fsm,0,ch.ne_fsm,ch.eng_fsm)},{label:"Not eligible",color:af(2),vals:aarr(ch.fsm,1,ch.ne_fsm,ch.eng_fsm)}]});
-  groupedBar(host.querySelector("#c-sen"),{pct:true,groups:[{label:"EHC plan",color:af(0),vals:aarr(ch.sen,0,ch.ne_sen,ch.eng_sen)},{label:"SEN support",color:af(3),vals:aarr(ch.sen,1,ch.ne_sen,ch.eng_sen)},{label:"No identified SEN",color:af(5),vals:aarr(ch.sen,2,ch.ne_sen,ch.eng_sen)}]});
-  barChart(host.querySelector("#c-days"),{val:amap(dy.avg_days,dy.ne_avg_days,dy.eng_avg_days),unit:"days"});
-  choropleth(host.querySelector("#c-map"),geo,D,host._sel);
+  barChart(host.querySelector("#c-rate"),{val:atY(H.susp.rate,y),num:atY(H.susp.num,y),den:atY(H.susp.den,y),unit:"suspensions",denunit:"pupils",pct:true});
+  lineChart(host.querySelector("#c-trend"),{labels:YRS,pct:true,unit:"suspensions",denunit:"pupils",markIdx:y,series:BOR.map(function(b){return{label:NM[b],color:laCol(b),values:H.susp.rate[b],counts:H.susp.num[b],dens:H.susp.den[b]};}).concat([{label:"North East (region)",color:areaCol("NE"),values:H.susp.rate.NE,counts:H.susp.num.NE,dens:H.susp.den.NE,dash:"2 3"},{label:"England",color:areaCol("ENG"),values:H.susp.rate.ENG,counts:H.susp.num.ENG,dens:H.susp.den.ENG,dash:"5 4"}])});
+  barChart(host.querySelector("#c-oneplus"),{val:atY(H.one_plus.rate,y),num:atY(H.one_plus.num,y),den:atY(H.one_plus.den,y),unit:"pupils suspended",denunit:"pupils",pct:true});
+  groupedBar(host.querySelector("#c-phase"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
+    {label:"Primary",color:af(0),vals:phArr(D,"primary","rate",y),num:phArr(D,"primary","num",y),den:phArr(D,"primary","den",y)},
+    {label:"Secondary",color:af(1),vals:phArr(D,"secondary","rate",y),num:phArr(D,"secondary","num",y),den:phArr(D,"secondary","den",y)},
+    {label:"Special",color:af(2),vals:phArr(D,"special","rate",y),num:phArr(D,"special","num",y),den:phArr(D,"special","den",y)}]});
+  barChart(host.querySelector("#c-perm"),{val:atY(H.perm.rate,y),num:atY(H.perm.num,y),den:atY(H.perm.den,y),unit:"exclusions",denunit:"pupils",pct:true});
+  var RF=D.reasons.families;
+  groupedBar(host.querySelector("#c-reasons"),{pct:true,unit:"suspensions",denunit:"suspensions",groups:[
+    {label:RF[0],color:af(0),vals:reArr(D,RF[0],"pct",y),num:reArr(D,RF[0],"num",y),den:reArr(D,null,"all",y)},
+    {label:RF[1],color:af(3),vals:reArr(D,RF[1],"pct",y),num:reArr(D,RF[1],"num",y),den:reArr(D,null,"all",y)},
+    {label:RF[2],color:af(4),vals:reArr(D,RF[2],"pct",y),num:reArr(D,RF[2],"num",y),den:reArr(D,null,"all",y)}]});
+  var SX=D.characteristics.sex.labels,FS=D.characteristics.fsm.labels,SN=D.characteristics.sen.labels;
+  groupedBar(host.querySelector("#c-sex"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
+    {label:SX[0],color:af(0),vals:chArr(D,"sex",SX[0],"rate",y),num:chArr(D,"sex",SX[0],"num",y),den:chArr(D,"sex",SX[0],"den",y)},
+    {label:SX[1],color:af(3),vals:chArr(D,"sex",SX[1],"rate",y),num:chArr(D,"sex",SX[1],"num",y),den:chArr(D,"sex",SX[1],"den",y)}]});
+  groupedBar(host.querySelector("#c-fsm"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
+    {label:FS[0],color:af(1),vals:chArr(D,"fsm",FS[0],"rate",y),num:chArr(D,"fsm",FS[0],"num",y),den:chArr(D,"fsm",FS[0],"den",y)},
+    {label:FS[1],color:af(2),vals:chArr(D,"fsm",FS[1],"rate",y),num:chArr(D,"fsm",FS[1],"num",y),den:chArr(D,"fsm",FS[1],"den",y)}]});
+  groupedBar(host.querySelector("#c-sen"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
+    {label:SN[0],color:af(0),vals:chArr(D,"sen",SN[0],"rate",y),num:chArr(D,"sen",SN[0],"num",y),den:chArr(D,"sen",SN[0],"den",y)},
+    {label:SN[1],color:af(3),vals:chArr(D,"sen",SN[1],"rate",y),num:chArr(D,"sen",SN[1],"num",y),den:chArr(D,"sen",SN[1],"den",y)},
+    {label:SN[2],color:af(5),vals:chArr(D,"sen",SN[2],"rate",y),num:chArr(D,"sen",SN[2],"num",y),den:chArr(D,"sen",SN[2],"den",y)}]});
+  barChart(host.querySelector("#c-days"),{val:atY(reKey(D.days,"avg_days"),y),num:atY(reKey(D.days,"avg_num"),y),unit:"suspensions on average",vsuffix:" days",empty:"Not collected before 2013/14"});
+  choropleth(host.querySelector("#c-map"),geo,D,y,sel);
   host.querySelector("#map-leg").innerHTML='<span><i style="background:linear-gradient(90deg,'+DRAMP.join(",")+');border-radius:2px"></i>Lower \u2192 higher suspension rate</span>';
   glossPanel(host.querySelector("#c-gloss"));
 }
+/* days is {AREA:{field:[..]}}; lift one field to {AREA:[..]} */
+function reKey(obj,field){var m={};AREAS.forEach(function(a){m[a]=obj[a]?obj[a][field]:null;});return m;}
 
 /* ---- glossary ---- */
 var GLOSS_WIRE=["suspension","permanent-exclusion","suspension-rate","one-plus-suspension-rate","persistent-disruptive-behaviour","free-school-meals","fsm-ever","special-educational-needs","ehc-plan","sen-support"];
@@ -279,9 +346,11 @@ function boot(host){
   var gls=host.getAttribute("data-gloss"),glfb=host.getAttribute("data-gloss-fallback");
   host.innerHTML='<div class="loading">Loading\u2026</div>';
   host.addEventListener("click",function(e){var b=e.target.closest(".borkey .borchip");if(!b)return;var v=b.getAttribute("data-bor")||null;host._sel=(v&&host._sel!==v)?v:null;if(host._redraw)host._redraw();});
+  host.addEventListener("change",function(e){var sl=e.target.closest(".yearsel");if(!sl)return;var i=parseInt(sl.value,10);if(!isNaN(i)){host._yr=i;if(host._redraw)host._redraw();}});
   Promise.all([loadJSON(src,fb),loadJSON(gsrc,gfb)]).then(function(res){
     var D=res[0],geo=res[1];
     if(host._sel===undefined)host._sel=(D.meta&&D.meta.spotlight)||null;
+    if(host._yr===undefined||host._yr==null)host._yr=(D.meta&&D.meta.latest_index!=null)?D.meta.latest_index:(D.meta.years.length-1);
     var draw=function(){render(host,D,geo);autoGloss(host);};
     draw();host._redraw=draw;
     var mo=new MutationObserver(function(){if(host._redraw)host._redraw();});
