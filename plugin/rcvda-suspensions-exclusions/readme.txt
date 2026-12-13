@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 
 A living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities.
@@ -30,6 +30,11 @@ single-hue Analysis-Function grey sequential on a fixed light map plate. No exte
 [rcvda_suspensions_exclusions title="none"]      — suppress the masthead heading
 
 == Changelog ==
+
+= 0.2.1 =
+Year selector reworked to a collapsed toggle (calendar icon + current year + chevron) that opens a plain
+list of years, in place of the native dropdown — matching the house time-control idiom and tidier in the
+control bar.
 
 = 0.2.0 =
 Year-aware rebuild. A year selector (default latest) drives the KPIs, bar panels and choropleth; the

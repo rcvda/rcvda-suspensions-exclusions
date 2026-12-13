@@ -1,5 +1,10 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.2.1
+- Reworked the year selector to a collapsed toggle (calendar icon + current year + chevron) that opens a
+  plain list of years, replacing the native `<select>` — so the time control matches the house idiom used
+  by the State of the Sector dashboard and sits tidily at the right of the control bar.
+
 ## 0.2.0
 Year-aware rebuild.
 

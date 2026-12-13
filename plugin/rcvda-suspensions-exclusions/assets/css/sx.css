@@ -93,8 +93,21 @@ html[data-theme="dark"] .sxtip{background:#e8eef6;color:#0a1322;border-color:rgb
 .rcvda-sx .covtbl .bn{display:flex;align-items:center;gap:8px;font-weight:600}
 .rcvda-sx .covtbl .bn i{width:10px;height:14px;border-radius:3px}
 .rcvda-sx .loading{color:var(--n-muted);font-size:13px;padding:20px}
-.rcvda-sx .borkey .yearctl{display:inline-flex;align-items:center;gap:7px}
-.rcvda-sx .borkey .yearctl label{font-weight:700;color:var(--n-ink)}
-.rcvda-sx .borkey .yearsel{font:inherit;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:9px;background:var(--n-panel);color:var(--n-ink);border:1px solid var(--n-line);cursor:pointer}
-.rcvda-sx .borkey .yearsel:hover{border-color:var(--n-muted)}
-.rcvda-sx .borkey .yearsel:focus-visible{outline:2px solid var(--gl-link);outline-offset:1px}
+.rcvda-sx .borkey .yearsel-wrap{position:relative;margin-left:auto}
+.rcvda-sx .yeartoggle{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:10px;cursor:pointer;background:var(--n-panel);color:var(--n-ink);border:1px solid var(--n-line)}
+.rcvda-sx .yeartoggle:hover{border-color:#2A3B72}
+.rcvda-sx .yeartoggle .vic:first-child{color:var(--gl-link);flex:none}
+.rcvda-sx .yeartoggle .vic:last-child{opacity:.6;transition:transform .15s}
+.rcvda-sx .yeartoggle-lab{font-variant-numeric:tabular-nums}
+.rcvda-sx .yearsel-wrap.is-open .yeartoggle{border-color:#2A3B72}
+.rcvda-sx .yearsel-wrap.is-open .yeartoggle .vic:last-child{transform:rotate(180deg)}
+.rcvda-sx .yearpop{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:220px;max-width:84vw;display:none;background:var(--n-panel);border:1px solid var(--n-line);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(14,31,64,.16)}
+.rcvda-sx .yearsel-wrap.is-open .yearpop{display:block}
+.rcvda-sx .yearpop-lab{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--n-muted);margin:0 2px 6px}
+.rcvda-sx .yearmenu{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.rcvda-sx .yearmenu li{margin:0}
+.rcvda-sx .yritem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;font-weight:600;line-height:1;padding:8px 10px;border-radius:8px;background:none;border:0;color:var(--n-ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.rcvda-sx .yritem:hover{background:var(--n-bg)}
+.rcvda-sx .yritem.is-active{background:#2A3B72;color:#fff}
+.rcvda-sx .yritem-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+.rcvda-sx .yritem:focus-visible{outline:2px solid var(--gl-link);outline-offset:-2px}

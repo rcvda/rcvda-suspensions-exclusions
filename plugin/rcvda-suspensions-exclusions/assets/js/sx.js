@@ -37,7 +37,9 @@ var VIC={
   "calendar-clock":'<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
   "map-pin":'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   library:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
-  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  "chevron-down":'<path d="m6 9 6 6 6-6"/>'
 };
 function vicon(n,sz){sz=sz||18;return '<svg class="vic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(VIC[n]||"")+'</svg>';}
 function rootOf(host){return host.closest?host.closest(".rcvda-sx"):null;}
@@ -218,13 +220,15 @@ function render(host,D,geo){
     (host.getAttribute("data-title")?'<h1>'+host.getAttribute("data-title")+'</h1>':'')+
     '<p class="lede">School suspensions and permanent exclusions across the five Tees Valley authorities, each compared with the North East region (the DfE statistical region, which includes Tees Valley) and England. Figures are from the DfE local-authority tables, which restate every year back to 2006/07 \u2014 use the year selector to move through the series. Redcar &amp; Cleveland is spotlit by default; use the borough key to focus an authority, or "Tees Valley" to compare.</p>'+
     '<div class="borkey" role="group" aria-label="Controls">'+
-      '<span class="yearctl"><label for="'+host.id+'-yr">Year</label>'+
-        '<select id="'+host.id+'-yr" class="yearsel" aria-label="Academic year">'+
-        YRS.map(function(lab,i){return '<option value="'+i+'"'+(i===y?' selected':'')+'>'+lab+(i===M.latest_index?' (latest)':'')+'</option>';}).join("")+
-        '</select></span>'+
       '<span class="borkey-lab">Boroughs</span>'+
       '<button type="button" class="borchip'+(sel?"":" is-active")+'" data-bor="" aria-pressed="'+(sel?"false":"true")+'">Tees Valley</button>'+
       BOR.map(function(b){var on=sel===b;return '<button type="button" class="borchip'+(on?" is-active":"")+'" data-bor="'+b+'" aria-pressed="'+(on?"true":"false")+'"><i style="background:'+laCol(b)+'"></i>'+NM[b]+'</button>';}).join("")+
+      '<div class="yearsel-wrap">'+
+        '<button type="button" class="yeartoggle" aria-haspopup="listbox" aria-expanded="false" title="Choose academic year">'+vicon("calendar",16)+'<span class="yeartoggle-lab">'+YRS[y]+(y===M.latest_index?" \u00b7 latest":"")+'</span>'+vicon("chevron-down",14)+'</button>'+
+        '<div class="yearpop" role="dialog" aria-label="Choose academic year"><div class="yearpop-lab">Academic year</div>'+
+          '<ul class="yearmenu" role="listbox">'+YRS.map(function(lab,i){return {lab:lab,i:i};}).reverse().map(function(o){var on=o.i===y;return '<li><button type="button" role="option" class="yritem'+(on?" is-active":"")+'" data-y="'+o.i+'" aria-selected="'+(on?"true":"false")+'">'+o.lab+(o.i===M.latest_index?' <span class="yritem-tag">latest</span>':'')+'</button></li>';}).join("")+'</ul>'+
+        '</div>'+
+      '</div>'+
     '</div>'+
     '<div class="kpis">'+
       kpi("Redcar &amp; Cleveland suspension rate",kSusp,cntClause(rNum,rDen,"suspensions","pupils").replace(/^ \u00b7 /,"")+" \u00b7 "+rnk+" \u00b7 NE "+pctf(H.susp.rate.NE[y])+" \u00b7 England "+pctf(H.susp.rate.ENG[y]))+
@@ -345,8 +349,15 @@ function boot(host){
   var src=host.getAttribute("data-src"),fb=host.getAttribute("data-fallback"),gsrc=host.getAttribute("data-geo"),gfb=host.getAttribute("data-geo-fallback");
   var gls=host.getAttribute("data-gloss"),glfb=host.getAttribute("data-gloss-fallback");
   host.innerHTML='<div class="loading">Loading\u2026</div>';
-  host.addEventListener("click",function(e){var b=e.target.closest(".borkey .borchip");if(!b)return;var v=b.getAttribute("data-bor")||null;host._sel=(v&&host._sel!==v)?v:null;if(host._redraw)host._redraw();});
-  host.addEventListener("change",function(e){var sl=e.target.closest(".yearsel");if(!sl)return;var i=parseInt(sl.value,10);if(!isNaN(i)){host._yr=i;if(host._redraw)host._redraw();}});
+  function closeYear(){var w=host.querySelector(".yearsel-wrap.is-open");if(w){w.classList.remove("is-open");var t=w.querySelector(".yeartoggle");if(t)t.setAttribute("aria-expanded","false");}}
+  host.addEventListener("click",function(e){
+    var yt=e.target.closest(".yeartoggle");
+    if(yt){e.stopPropagation();var w=yt.closest(".yearsel-wrap");var open=w.classList.toggle("is-open");yt.setAttribute("aria-expanded",open?"true":"false");if(open){var a=w.querySelector(".yritem.is-active");if(a)a.scrollIntoView({block:"nearest"});}return;}
+    var yi2=e.target.closest(".yritem");
+    if(yi2){var yi=parseInt(yi2.getAttribute("data-y"),10);closeYear();if(!isNaN(yi)&&yi!==host._yr){host._yr=yi;if(host._redraw)host._redraw();}return;}
+    var b=e.target.closest(".borkey .borchip");if(!b)return;var v=b.getAttribute("data-bor")||null;host._sel=(v&&host._sel!==v)?v:null;if(host._redraw)host._redraw();
+  });
+  document.addEventListener("click",function(e){var w=host.querySelector(".yearsel-wrap.is-open");if(w&&!w.contains(e.target))closeYear();});
   Promise.all([loadJSON(src,fb),loadJSON(gsrc,gfb)]).then(function(res){
     var D=res[0],geo=res[1];
     if(host._sel===undefined)host._sel=(D.meta&&D.meta.spotlight)||null;
