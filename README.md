@@ -1,5 +1,7 @@
 # rcvda-suspensions-exclusions
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25151431.svg)](https://doi.org/10.5281/zenodo.25151431)
+
 WordPress plugin rendering RCVDA's **suspensions & exclusions** dashboard for the five Tees Valley
 local authorities via the `[rcvda_suspensions_exclusions]` shortcode — KPI tiles, hand-built inline-SVG
 charts and a GSS-keyed choropleth, with no external JavaScript libraries.

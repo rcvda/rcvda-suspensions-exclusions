@@ -1,4 +1,5 @@
 cff-version: 1.2.0
+doi: 10.5281/zenodo.25151431
 message: "If you use this software, please cite it as below."
 title: "RCVDA Suspensions & Exclusions - WordPress dashboard plugin"
 abstract: "A WordPress plugin rendering RCVDA's suspensions & exclusions dashboard for the five Tees Valley local authorities via the [rcvda_suspensions_exclusions] shortcode (KPI tiles, inline-SVG charts, GSS-keyed choropleth), reading its figures live from the rcvda/tees-valley-suspensions-exclusions open-data repo."
