@@ -1,5 +1,20 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.3.3
+Permanent exclusions by reason.
+
+- **Permanent exclusion by reason** — a new panel in the permanent-exclusions band, showing the
+  recorded reasons for permanent exclusion grouped into the same three families as the suspension-
+  reasons panel (disruptive behaviour; violence & abuse; other), per borough.
+- The data payload now carries permanent-exclusion reason fields (`build.py` Pass 3 emits
+  `perm_all` / `perm_num` / `perm_pct` for both eras); the suspension-reason output is unchanged.
+- Both free-school-meals panels now say “current FSM eligibility”, to distinguish the census
+  current-eligibility measure from the six-year FSM-ever (Ever6/FSM6) measure.
+- **Panel alignment** — panels are now flex columns with the chart block and source line pinned to a
+  consistent baseline, so charts bottom-align across a row and the source line no longer rides up when
+  a panel has no legend. The “by reason” panel spans full width; the annual-cost legend labels were
+  shortened so the cost row aligns.
+
 ## 0.3.2
 Glossary: the cost-of-exclusion vocabulary is now defined on the dashboard.
 

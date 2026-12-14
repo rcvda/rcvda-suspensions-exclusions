@@ -119,6 +119,7 @@ function barChart(host,o){ /* o:{val:{area:v}, num:{area:n}, den:{area:n}, unit,
     hoverable(r,host,"<b>"+NM[a]+"</b>: "+vtxt+cntClause(num==null?null:num,den==null?null:den,o.unit,o.denunit));
     s.appendChild(r);
   });
+  legend(host,[]);
 }
 function groupedBar(host,o){ /* o:{groups:[{label,color,vals,num,den}], pct, unit, denunit} vals/num/den aligned to AREAS */
   var hid=hidOf(host),vis=o.groups.filter(function(g){return !hid[g.label];});
@@ -226,12 +227,12 @@ function loadJSON(src,fb){return fetch(src,{cache:"no-store"}).then(function(r){
 
 /* ---- render helpers ---- */
 function kpi(k,v,n){return '<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>';}
-function panel(id,title,sub,src){return '<div class="panel"><h3>'+title+'</h3><p class="sub">'+sub+'</p><div class="chart-host" id="'+id+'"></div><p class="src">Source: '+linkSrc(src)+'</p></div>';}
+function panel(id,title,sub,src,cls){return '<div class="panel'+(cls?' '+cls:'')+'"><h3>'+title+'</h3><p class="sub">'+sub+'</p><div class="chart-host" id="'+id+'"></div><p class="src">Source: '+linkSrc(src)+'</p></div>';}
 function atY(obj,y){var m={};AREAS.forEach(function(a){m[a]=obj[a]?obj[a][y]:null;});return m;}          /* {AREA:[..]} -> {AREA:val} */
 function arrY(obj,y){return AREAS.map(function(a){return obj[a]?obj[a][y]:null;});}                        /* {AREA:[..]} -> [vals aligned AREAS] */
 function phArr(D,pk,field,y){return AREAS.map(function(a){return D.phase[a][pk][field][y];});}
 function chArr(D,grp,lab,field,y){return AREAS.map(function(a){var c=D.characteristics[grp][a][lab];return c?c[field][y]:null;});}
-function reArr(D,fam,field,y){return AREAS.map(function(a){var r=D.reasons[a];return field==="all"?r.all[y]:r[field][fam][y];});}
+function reArr(D,fam,field,y,pfx){pfx=pfx||"";return AREAS.map(function(a){var r=D.reasons[a];if(field==="all"){var ak=r[pfx+"all"];return ak?ak[y]:null;}var fk=r[pfx+field];return fk?fk[fam][y]:null;});}
 
 function render(host,D,geo){
   var M=D.meta,YRS=M.years,y=host._yr,rel=M.release,yl=YRS[y];
@@ -246,6 +247,9 @@ function render(host,D,geo){
   var reasonNote=(D.reasons.basis[y]==="single")
     ?"Before 2020/21 each suspension had a single recorded reason; the shares below are of all suspensions."
     :"From 2020/21 DfE records up to three reasons per suspension, so shares are of all suspensions and need not sum to 100%.";
+  var permReasonNote=(D.reasons.basis[y]==="single")
+    ?"Before 2020/21 each permanent exclusion had a single recorded reason; the shares are of all permanent exclusions."
+    :"From 2020/21 DfE records up to three reasons per permanent exclusion, so shares are of all permanent exclusions and need not sum to 100%.";
   var scArea=sel||"RED",_sc=D.schools&&D.schools[scArea];
   var scNote=(_sc&&_sc.secondary!=null)?(" In "+yl+", "+NM[scArea]+" had "+commas(_sc.secondary)+" secondary, "+commas(_sc.primary)+" primary and "+commas(_sc.special)+" special state-funded schools.") : "";
   var C=D.cost||null;
@@ -283,7 +287,8 @@ function render(host,D,geo){
     '<div class="grid">'+
       panel("c-perm","Permanent exclusion rate, "+yl,"Permanent exclusions as a share of pupils \u2014 rarer than suspension.",SRC)+
       panel("c-perm-sen","Permanent exclusion by SEN, "+yl,"Permanent-exclusion rate by special educational need \u2014 pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
-      panel("c-perm-fsm","Permanent exclusion by free school meals, "+yl,"Permanent-exclusion rate for pupils eligible for free school meals against those not eligible.",SRC)+
+      panel("c-perm-fsm","Permanent exclusion by free school meals, "+yl,"Permanent-exclusion rate for pupils eligible for free school meals against those not eligible \u2014 current FSM eligibility.",SRC)+
+      panel("c-perm-reasons","Permanent exclusion by reason, "+yl,"Recorded reasons for permanent exclusion, in the same three families as suspensions. Counts are small. "+permReasonNote,SRC,"wide")+
     '</div>'+
     '<div class="band"><h3>'+vicon("layers")+'Why \u2014 reasons</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
@@ -292,7 +297,7 @@ function render(host,D,geo){
     '<div class="band"><h3>'+vicon("users-round")+'Who \u2014 characteristics</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
       panel("c-sex","By sex, "+yl,"Suspension rate for boys and girls.",SRC)+
-      panel("c-fsm","By free school meals, "+yl,"Pupils eligible for free school meals against those not eligible.",SRC)+
+      panel("c-fsm","By free school meals, "+yl,"Pupils eligible for free school meals against those not eligible \u2014 current FSM eligibility.",SRC)+
       panel("c-sen","By special educational needs, "+yl,"Pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("calendar-clock")+'Learning lost</h3><div class="rule"></div></div>'+
@@ -344,6 +349,10 @@ function render(host,D,geo){
     {label:RF[0],color:af(0),vals:reArr(D,RF[0],"pct",y),num:reArr(D,RF[0],"num",y),den:reArr(D,null,"all",y)},
     {label:RF[1],color:af(3),vals:reArr(D,RF[1],"pct",y),num:reArr(D,RF[1],"num",y),den:reArr(D,null,"all",y)},
     {label:RF[2],color:af(4),vals:reArr(D,RF[2],"pct",y),num:reArr(D,RF[2],"num",y),den:reArr(D,null,"all",y)}]});
+  groupedBar(host.querySelector("#c-perm-reasons"),{pct:true,unit:"exclusions",denunit:"exclusions",groups:[
+    {label:RF[0],color:af(0),vals:reArr(D,RF[0],"pct",y,"perm_"),num:reArr(D,RF[0],"num",y,"perm_"),den:reArr(D,null,"all",y,"perm_")},
+    {label:RF[1],color:af(3),vals:reArr(D,RF[1],"pct",y,"perm_"),num:reArr(D,RF[1],"num",y,"perm_"),den:reArr(D,null,"all",y,"perm_")},
+    {label:RF[2],color:af(4),vals:reArr(D,RF[2],"pct",y,"perm_"),num:reArr(D,RF[2],"num",y,"perm_"),den:reArr(D,null,"all",y,"perm_")}]});
   var SX=D.characteristics.sex.labels,FS=D.characteristics.fsm.labels,SN=D.characteristics.sen.labels;
   groupedBar(host.querySelector("#c-sex"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
     {label:SX[0],color:af(0),vals:chArr(D,"sex",SX[0],"rate",y),num:chArr(D,"sex",SX[0],"num",y),den:chArr(D,"sex",SX[0],"den",y)},
@@ -383,10 +392,10 @@ function render(host,D,geo){
     stackBar(host.querySelector("#c-cost-annual"),{areas:BOR,nodim:true,
       totals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].total;});return m;})(),segs:[
       {label:"Local AP",color:af(0),vals:mk("local")},
-      {label:"Independent / out-of-area",color:af(3),prov:true,vals:mk("indep")},
-      {label:"Hospital education",color:af(1),vals:mk("hosp")},
-      {label:"Other support",color:af(2),vals:mk("other")},
-      {label:"Base place (recouped)",color:af(5),vals:mk("base")}]});
+      {label:"Independent",color:af(3),prov:true,vals:mk("indep")},
+      {label:"Hospital",color:af(1),vals:mk("hosp")},
+      {label:"Other",color:af(2),vals:mk("other")},
+      {label:"Base place",color:af(5),vals:mk("base")}]});
     stackBar(host.querySelector("#c-cost-perplace"),{areas:BOR,nodim:true,segs:[
       {label:"Cost per AP place",color:af(0),vals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].per_place_local;});return m;})()}]});
     var lifeTip=function(a){var l=C.excl[a].lifetime;return "<b>"+NM[a]+" \u2014 lifetime cost</b>: "+gbpFull(l.low)+" (conservative) to "+gbpFull(l.high)+" (headline) \u00b7 "+commas(C.excl[a].perm)+" exclusions \u00d7 IPPR estimate";};

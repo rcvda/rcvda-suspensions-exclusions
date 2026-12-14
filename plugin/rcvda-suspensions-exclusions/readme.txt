@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: MIT
 
 A living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities.
@@ -12,7 +12,7 @@ Renders the Tees Valley suspensions & exclusions picture via the [rcvda_suspensi
 shortcode: KPI tiles and hand-built SVG charts — suspension rate, permanent-exclusion rate and the
 share of pupils suspended at least once by borough; the suspension-rate trend; a by-phase breakdown;
 reasons grouped into three families; breakdowns by sex, free school meals and SEN; days of learning
-lost; a within-year (termly) view; permanent exclusions by SEN and free school meals; school counts; an indicative,
+lost; a within-year (termly) view; permanent exclusions by SEN, free school meals and reason; school counts; an indicative,
 provisional cost-of-exclusion section; and a GSS-keyed choropleth of suspension rate as need. Redcar &
 Cleveland is spotlit by default.
 
@@ -36,6 +36,12 @@ placement counts are provisional pending Freedom of Information responses and ar
 [rcvda_suspensions_exclusions title="none"]      — suppress the masthead heading
 
 == Changelog ==
+
+= 0.3.3 =
+Permanent exclusion by reason: a new panel in the permanent-exclusions band showing recorded reasons
+for permanent exclusion grouped into the same three families as the suspension-reasons panel (disruptive
+behaviour; violence & abuse; other), per borough. Permanent-exclusion reason data was added to the
+payload; suspension reasons are unchanged.
 
 = 0.3.2 =
 Glossary: the cost-of-exclusion vocabulary — alternative provision, pupil referral unit, AP academy,

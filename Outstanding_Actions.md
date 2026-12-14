@@ -17,14 +17,16 @@ them. `free-school-meals` already existed under the `fpt` scope; on 13/12/2026 i
 to also cover `rcvda`, `clr`, `bof` so the dashboard resolves it from the `rcvda` feed (rcvda feed →
 200 terms). Rebuild + push per the Glossary-Add-Terms routine; purge jsDelivr if needed.
 
-## N2. Rebind permanent-exclusion reasons (deferred)
+## N2. Permanent-exclusion reasons view
 
-**Status:** OUTSTANDING / deferred.
+**Status:** DONE (0.3.3, 14/12/2026).
 
-The reasons panel groups *suspension* reasons into three families. The DfE source also carries
-permanent-exclusion reasons; a later pass could add a permanent-exclusion reasons view if the Task
-Force wants it. (Permanent exclusion *by SEN* was added in 0.3.0; this item remains only for the
-reasons breakdown.)
+A "Permanent exclusion by reason" panel was added to the permanent-exclusions band, grouping the DfE
+permanent-exclusion reasons into the same three families as the suspension-reasons panel (disruptive
+behaviour; violence & abuse; other), per borough. The data repo `build.py` Pass 3 now emits
+`perm_all` / `perm_num` / `perm_pct` alongside the suspension reason fields (both eras); the
+suspension-reason output is unchanged. Note the profiles differ — permanent exclusions are less
+disruptive-behaviour-dominated than suspensions, with violence & abuse a larger share in some boroughs.
 
 ## N3. Termly / in-year view
 
