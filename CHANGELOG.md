@@ -1,5 +1,31 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.3.0
+Within-year view, SEN permanent exclusions, school counts, and a cost-of-exclusion section.
+
+- **Within the year** — a new termly panel: autumn / spring / summer suspension rate within the latest
+  year, each authority against the North East and England (DfE termly data, 2016/17 onward).
+- **Permanent exclusion by SEN** — a companion panel in the permanent-exclusions band (EHC plan / SEN
+  support / no identified SEN), from the permanent-exclusion figures already carried in the payload.
+- **School counts** — the spotlit authority's secondary / primary / special state-funded school counts
+  noted on the by-phase panel.
+- **The cost of exclusion** — a new section in three layers: the annual cost of alternative provision
+  (from each council's Section 251 outturn, decomposed into local AP, independent / out-of-area,
+  hospital education and recouped base place funding); the forward education committed by a single
+  year's permanent exclusions; and the lifetime cost to the state (exact DfE permanent-exclusion counts
+  × IPPR's national per-pupil estimate). Independent / out-of-area placement counts are **provisional,
+  pending Freedom of Information responses** from Middlesbrough, Stockton and Darlington (requested
+  December 2026), and are clearly marked throughout.
+- Section 251, DfE Get Information About Schools and IPPR added to the source registry so the new
+  citations link consistently (per the WEB-PLATFORM source-linking rule).
+
+## 0.2.3
+Git Updater: added the `GitHub Plugin URI` header so the plugin channel registers on the Community-Led
+Research site (the plugin update channel, previously only the theme channel, now resolves there).
+
+## 0.2.2
+Cite the dataset DOI on the dashboard footer.
+
 ## 0.2.1
 - Reworked the year selector to a collapsed toggle (calendar icon + current year + chevron) that opens a
   plain list of years, replacing the native `<select>` — so the time control matches the house idiom used

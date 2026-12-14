@@ -26,7 +26,10 @@ var MAPPLATE="#f3f5f8";
 /* ---- source registry: one place maps a source name to its URL ---- */
 var SRC_REG=[
   ["DfE Suspensions and permanent exclusions in England","https://explore-education-statistics.service.gov.uk/find-statistics/suspensions-and-permanent-exclusions-in-england"],
-  ["ONS Local Authority Districts","https://geoportal.statistics.gov.uk/datasets/ons::local-authority-districts-december-2024-boundaries-uk-bgc/about"]
+  ["ONS Local Authority Districts","https://geoportal.statistics.gov.uk/datasets/ons::local-authority-districts-december-2024-boundaries-uk-bgc/about"],
+  ["DfE Section 251 outturn","https://explore-education-statistics.service.gov.uk/find-statistics/la-and-school-expenditure"],
+  ["DfE Get Information About Schools","https://get-information-schools.service.gov.uk/"],
+  ["IPPR, Making the Difference","https://www.ippr.org/articles/making-the-difference"]
 ];
 function linkSrc(s){for(var i=0;i<SRC_REG.length;i++){var n=SRC_REG[i][0],u=SRC_REG[i][1];if(u&&s.indexOf(n)>=0){s=s.split(n).join('<a href="'+u+'" target="_blank" rel="noopener">'+n+'</a>');}}return s;}
 
@@ -39,7 +42,9 @@ var VIC={
   library:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
   database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-  "chevron-down":'<path d="m6 9 6 6 6-6"/>'
+  "chevron-down":'<path d="m6 9 6 6 6-6"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>'
 };
 function vicon(n,sz){sz=sz||18;return '<svg class="vic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(VIC[n]||"")+'</svg>';}
 function rootOf(host){return host.closest?host.closest(".rcvda-sx"):null;}
@@ -160,6 +165,32 @@ function legend(host,items){var hid=hidOf(host);var d=document.createElement("di
   d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var l=b.getAttribute("data-l");hid[l]=!hid[l];var r=rootOf(host);if(r&&r._redraw)r._redraw();});
   host.appendChild(d);}
 
+/* ---- money helpers + stacked bar (cost section) ---- */
+function gbpShort(n){if(n==null)return "—";var a=Math.abs(n);if(a>=1e6)return "£"+(Math.round(n/1e5)/10)+"m";if(a>=1e3)return "£"+Math.round(n/1e3)+"k";return "£"+Math.round(n);}
+function gbpFull(n){return n==null?"—":"£"+Number(Math.round(n)).toLocaleString();}
+function stackBar(host,o){ /* o:{areas, segs:[{label,color,prov,vals:{area:v}}], totals:{area:v}, fmt} */
+  var A_=o.areas||BOR;
+  var tot=A_.map(function(a){return (o.totals&&o.totals[a]!=null)?o.totals[a]:o.segs.reduce(function(s,g){return s+(g.vals[a]||0);},0);});
+  var mx=Math.max.apply(null,tot.filter(function(x){return x!=null;}));
+  if(!(mx>0)){emptyPanel(host,o.empty||"No data");legend(host,o.segs.map(function(g){return{label:g.label,color:g.color};}));return;}
+  var s=newSvg(host),hi=niceMax(mx),
+      A=axes(s,host,0,hi,o.fmt||gbpShort,A_.map(function(a){return XLAB[a];}),true);
+  var bw=A.pw/A_.length*0.6;
+  A_.forEach(function(a,i){
+    var x=A.x0+(i+0.5)/A_.length*A.pw-bw/2, acc=0, op=dimA(host,a);
+    o.segs.forEach(function(g){
+      var v=g.vals[a]; if(v==null||v<=0)return;
+      var y0=A.yFor(acc), y1=A.yFor(acc+v); acc+=v;
+      var at={x:x,y:y1,width:bw,height:Math.max(0,y0-y1),fill:g.color,"fill-opacity":op};
+      if(g.prov){at["fill-opacity"]=op*0.5;at.stroke=g.color;at["stroke-width"]=1;at["stroke-dasharray"]="3 2";}
+      var r=el("rect",at);
+      hoverable(r,host,"<b>"+NM[a]+" — "+g.label+"</b>: "+gbpFull(v)+(g.prov?" · provisional, pending FOI":""));
+      s.appendChild(r);
+    });
+  });
+  legend(host,o.segs.map(function(g){return{label:g.label+(g.prov?" · prov.":""),color:g.color};}));
+}
+
 /* ---- choropleth ---- */
 function eachCoord(g,cb){function r(ring){ring.forEach(function(c){cb(c[0],c[1]);});}if(g.type==="Polygon")g.coordinates.forEach(r);else if(g.type==="MultiPolygon")g.coordinates.forEach(function(p){p.forEach(r);});}
 function makeProj(geo,W,H,pad){var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;geo.features.forEach(function(f){eachCoord(f.geometry,function(lo,la){if(lo<mnx)mnx=lo;if(lo>mxx)mxx=lo;if(la<mny)mny=la;if(la>mxy)mxy=la;});});
@@ -215,6 +246,10 @@ function render(host,D,geo){
   var reasonNote=(D.reasons.basis[y]==="single")
     ?"Before 2020/21 each suspension had a single recorded reason; the shares below are of all suspensions."
     :"From 2020/21 DfE records up to three reasons per suspension, so shares are of all suspensions and need not sum to 100%.";
+  var scArea=sel||"RED",_sc=D.schools&&D.schools[scArea];
+  var scNote=(_sc&&_sc.secondary!=null)?(" In "+yl+", "+NM[scArea]+" had "+commas(_sc.secondary)+" secondary, "+commas(_sc.primary)+" primary and "+commas(_sc.special)+" special state-funded schools.") : "";
+  var C=D.cost||null;
+  var SRC251="DfE Section 251 outturn, "+(C?C.meta.year:yl);
 
   host.innerHTML=
     (host.getAttribute("data-title")?'<h1>'+host.getAttribute("data-title")+'</h1>':'')+
@@ -241,11 +276,12 @@ function render(host,D,geo){
       panel("c-rate","Suspension rate, "+yl,"Suspensions as a share of pupils, each authority against the North East and England.",SRC)+
       panel("c-trend","Suspension rate over time","Local-authority suspension rate with North East and England, 2006/07 onward; "+yl+" is marked. The 2019/20 and 2020/21 dips reflect COVID school closures.",SRC)+
       panel("c-oneplus","Pupils suspended at least once, "+yl,"The share of pupils with one or more suspensions \u2014 how many children are affected, not how many suspensions.",SRC)+
-      panel("c-phase","By school phase, "+yl,"Suspension rate in primary, secondary and special schools \u2014 the pressure sits in secondary.",SRC)+
+      panel("c-phase","By school phase, "+yl,"Suspension rate in primary, secondary and special schools \u2014 the pressure sits in secondary."+scNote,SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("octagon-alert")+'Permanent exclusions</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
       panel("c-perm","Permanent exclusion rate, "+yl,"Permanent exclusions as a share of pupils \u2014 rarer than suspension.",SRC)+
+      panel("c-perm-sen","Permanent exclusion by SEN, "+yl,"Permanent-exclusion rate by special educational need \u2014 pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("layers")+'Why \u2014 reasons</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
@@ -261,6 +297,10 @@ function render(host,D,geo){
     '<div class="grid">'+
       panel("c-days","Days of learning lost per suspended pupil, "+yl,"Average school days a suspended pupil misses across the year. Collected from 2013/14.",SRC)+
     '</div>'+
+    (D.termly?('<div class="band"><h3>'+vicon("calendar")+'Within the year</h3><div class="rule"></div></div>'+
+    '<div class="grid">'+
+      panel("c-term","Suspension rate by term, "+D.termly.years[D.termly.years.length-1],"Autumn, spring and summer within the latest year \u2014 suspensions build through the autumn and spring terms. Termly data runs from 2016/17.",SRC)+
+    '</div>'):'')+
     '<div class="band"><h3>'+vicon("map-pin")+'Where \u2014 suspension rate</h3><div class="rule"></div></div>'+
     '<div class="maprow">'+
       '<div class="panel wide"><h3>Suspension rate across Tees Valley, '+yl+'</h3><p class="sub">Borough shading = suspension rate (need), floor = England ('+pctf(H.susp.rate.ENG[y])+'); North East region '+pctf(H.susp.rate.NE[y])+'. Darker is higher. Boundaries ONS LAD (GSS-keyed).</p>'+
@@ -268,6 +308,27 @@ function render(host,D,geo){
         '<div class="legend" id="map-leg"></div>'+
         '<p class="src">Source: '+linkSrc(SRC)+'. Boundaries '+linkSrc("ONS Local Authority Districts")+' (GSS-keyed).</p></div>'+
     '</div>'+
+    (C?(
+      '<div class="band"><h3>'+vicon("coins")+'The cost of exclusion</h3><div class="rule"></div></div>'+
+      '<p class="lede">What permanent exclusion costs, in three layers. The annual figures are the actual cost of alternative provision (AP) each council reports in its Section 251 outturn; the lifetime figures apply '+linkSrc("IPPR, Making the Difference")+'’s national per-pupil estimate to the exact local permanent-exclusion counts. Items marked <b>provisional</b> are estimated pending Freedom of Information responses from Middlesbrough, Stockton and Darlington (requested December 2026) — read them as indicative, not confirmed.</p>'+
+      '<div class="kpis">'+
+        kpi("AP spent now, "+C.meta.year,gbpShort(C.annual.TV.total),"across the five boroughs — the annual cost the system already pays")+
+        kpi("Lifetime cost, one year",gbpShort(C.excl.TV.lifetime.low)+"–"+gbpShort(C.excl.TV.lifetime.high),commas(C.excl.TV.perm)+" permanent exclusions in "+C.meta.year+" · IPPR estimate")+
+        kpi("Lifetime cost, 19 years",gbpShort(C.cumulative.TV.lifetime.low)+"–"+gbpShort(C.cumulative.TV.lifetime.high),commas(C.cumulative.TV.perm)+" exclusions since 2006/07 · IPPR estimate")+
+      '</div>'+
+      '<div class="grid">'+
+        panel("c-cost-annual","Annual cost of alternative provision, "+C.meta.year,"What each council spends on AP now, from its Section 251 outturn: its local AP school, pupils placed in independent or out-of-area AP (provisional), hospital education, other support, and — for academised AP — the base place funding paid directly by government.",SRC251)+
+        panel("c-cost-perplace","Cost per AP place, "+C.meta.year,"Local AP cost per place — each council’s own AP-school spend plus recouped base funding, over its AP roll.",SRC251)+
+        panel("c-cost-life","Lifetime cost of one year’s exclusions, "+C.meta.year,"Each year’s permanent exclusions carry a lifetime cost to the state. Solid bar = conservative estimate; the lighter cap reaches the headline estimate.","IPPR, Making the Difference")+
+      '</div>'+
+      '<div class="grid"><div class="panel wide"><h3>Independent &amp; out-of-area AP placements — provisional</h3>'+
+        '<p class="sub">These councils commission AP beyond their own AP school. The spend is exact; the number of placements is estimated from spend over a unit-cost band (£25k–£50k a year) and is pending FOI. Hartlepool and Redcar &amp; Cleveland place only in their own AP, so have none.</p>'+
+        '<table class="covtbl"><thead><tr><th>Borough</th><th>Independent AP spend</th><th>Est. placements</th><th>Range</th></tr></thead><tbody>'+
+        ["MID","STO","DAR"].map(function(b){var e=C.indep_est[b];if(!e)return"";return '<tr><td><span class="bn"><i style="background:'+laCol(b)+'"></i>'+NM[b]+'</span></td><td>'+gbpFull(e.spend)+'</td><td>~'+commas(e.central)+'</td><td>'+commas(e.low)+'–'+commas(e.high)+'</td></tr>';}).join("")+
+        '</tbody></table>'+
+        '<p class="src">Placement counts are provisional estimates pending FOI to Middlesbrough, Stockton and Darlington (requested December 2026). Spend: '+linkSrc(SRC251)+'.</p></div></div>'+
+      '<div class="foot">'+vicon("banknote",16)+'<div><b>How these are worked out.</b> Annual AP cost: DfE Section 251 outturn '+C.meta.year+' (the PRU/AP-setting column), decomposed by spend line, plus the £'+commas(C.meta.base_place)+' statutory base place recouped for academised AP. AP type and roll: '+linkSrc("DfE Get Information About Schools")+'. Lifetime cost: exact DfE permanent-exclusion counts × IPPR’s national estimate (£'+commas(C.meta.ippr.low)+' conservative to £'+commas(C.meta.ippr.high)+' per pupil) — the counts are exact, the per-pupil figure is a national estimate applied locally. Independent-placement counts are provisional pending FOI.</div></div>'
+    ):'')+
     '<div class="band"><h3>'+vicon("library")+'Glossary</h3><div class="rule"></div></div>'+
     '<div class="glosswrap" id="c-gloss"></div>'+
     '<div class="foot">'+vicon("database",16)+'<div><b>A living dashboard.</b> Figures are read from the open-data repo <a href="https://github.com/rcvda/tees-valley-suspensions-exclusions" target="_blank" rel="noopener">rcvda/tees-valley-suspensions-exclusions</a> and refresh as new DfE releases are folded in; terms are defined in the shared <a href="https://github.com/rcvda/rcvda-glossary" target="_blank" rel="noopener">RCVDA glossary</a>. Underlying DfE data under the Open Government Licence v3.0; compiled by RCVDA  (data CC BY 4.0). <b>Cite this data:</b> <a href="https://doi.org/10.5281/zenodo.25157050" target="_blank" rel="noopener">doi.org/10.5281/zenodo.25157050</a>.</div></div>';
@@ -299,6 +360,37 @@ function render(host,D,geo){
   barChart(host.querySelector("#c-days"),{val:atY(reKey(D.days,"avg_days"),y),num:atY(reKey(D.days,"avg_num"),y),unit:"suspensions on average",vsuffix:" days",empty:"Not collected before 2013/14"});
   choropleth(host.querySelector("#c-map"),geo,D,y,sel);
   host.querySelector("#map-leg").innerHTML='<span><i style="background:linear-gradient(90deg,'+DRAMP.join(",")+');border-radius:2px"></i>Lower \u2192 higher suspension rate</span>';
+  // SEN permanent-exclusion breakdown
+  var _ps=host.querySelector("#c-perm-sen");
+  if(_ps){var SNp=D.characteristics.sen.labels;groupedBar(_ps,{pct:true,unit:"exclusions",denunit:"pupils",groups:[
+    {label:SNp[0],color:af(0),vals:chArr(D,"sen",SNp[0],"perm_rate",y),num:chArr(D,"sen",SNp[0],"perm_num",y),den:chArr(D,"sen",SNp[0],"den",y)},
+    {label:SNp[1],color:af(3),vals:chArr(D,"sen",SNp[1],"perm_rate",y),num:chArr(D,"sen",SNp[1],"perm_num",y),den:chArr(D,"sen",SNp[1],"den",y)},
+    {label:SNp[2],color:af(5),vals:chArr(D,"sen",SNp[2],"perm_rate",y),num:chArr(D,"sen",SNp[2],"perm_num",y),den:chArr(D,"sen",SNp[2],"den",y)}]});}
+  // Within the year (termly)
+  var _tm=host.querySelector("#c-term");
+  if(_tm&&D.termly){var TY=D.termly.years,tl=TY.length-1,TMS=D.termly.terms;
+    groupedBar(_tm,{pct:true,unit:"suspensions",denunit:"pupils",groups:TMS.map(function(t,ti){return{
+      label:t.replace(" term",""),color:af(ti),
+      vals:AREAS.map(function(a){return D.termly[a]&&D.termly[a][t]?D.termly[a][t].susp_rate[tl]:null;}),
+      num:AREAS.map(function(a){return D.termly[a]&&D.termly[a][t]?D.termly[a][t].susp_num[tl]:null;}),
+      den:AREAS.map(function(a){return D.termly[a]&&D.termly[a][t]?D.termly[a][t].den[tl]:null;})};})});}
+  // Cost of exclusion
+  if(C){
+    var mk=function(f){var m={};BOR.forEach(function(b){m[b]=C.annual[b][f];});return m;};
+    stackBar(host.querySelector("#c-cost-annual"),{areas:BOR,
+      totals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].total;});return m;})(),segs:[
+      {label:"Local AP",color:af(0),vals:mk("local")},
+      {label:"Independent / out-of-area",color:af(3),prov:true,vals:mk("indep")},
+      {label:"Hospital education",color:af(1),vals:mk("hosp")},
+      {label:"Other support",color:af(2),vals:mk("other")},
+      {label:"Base place (recouped)",color:af(5),vals:mk("base")}]});
+    stackBar(host.querySelector("#c-cost-perplace"),{areas:BOR,segs:[
+      {label:"Cost per AP place",color:af(0),vals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].per_place_local;});return m;})()}]});
+    stackBar(host.querySelector("#c-cost-life"),{areas:BOR,
+      totals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?l.high:null;});return m;})(),segs:[
+      {label:"Conservative (\u00a3170k/pupil)",color:af(0),vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?l.low:null;});return m;})()},
+      {label:"To headline (\u00a3370k/pupil)",color:af(5),vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?(l.high-l.low):null;});return m;})()}]});
+  }
   glossPanel(host.querySelector("#c-gloss"));
 }
 /* days is {AREA:{field:[..]}}; lift one field to {AREA:[..]} */

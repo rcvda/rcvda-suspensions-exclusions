@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       RCVDA Suspensions & Exclusions
- * Description:       Living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities, via the [rcvda_suspensions_exclusions] shortcode. KPI tiles, hand-built SVG charts (suspension rate, permanent-exclusion rate, % of pupils suspended at least once, trend, by phase, by reason family, by sex, free school meals and SEN, and days of learning lost) and a GSS-keyed choropleth of suspension rate — read live from the public open-data repo over the jsDelivr CDN, with automatic fallback to a bundled copy. Data lives in rcvda/tees-valley-suspensions-exclusions.
- * Version:           0.2.3
+ * Description:       Living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities, via the [rcvda_suspensions_exclusions] shortcode. KPI tiles, hand-built SVG charts (suspension rate, permanent-exclusion rate, % of pupils suspended at least once, trend, by phase, by reason family, by sex, free school meals and SEN, and days of learning lost; a within-year termly view; permanent exclusions by SEN; school counts; and an indicative, provisional cost-of-exclusion section) and a GSS-keyed choropleth of suspension rate — read live from the public open-data repo over the jsDelivr CDN, with automatic fallback to a bundled copy. Data lives in rcvda/tees-valley-suspensions-exclusions.
+ * Version:           0.3.0
  * Author:            RCVDA
  * License:           MIT
  * Text Domain:       rcvda-suspensions-exclusions
@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RCVDA_SX_VER', '0.2.3' );
+define( 'RCVDA_SX_VER', '0.3.0' );
 define( 'RCVDA_SX_URL', plugin_dir_url( __FILE__ ) );
 define( 'RCVDA_SX_DIR', plugin_dir_path( __FILE__ ) );
 
