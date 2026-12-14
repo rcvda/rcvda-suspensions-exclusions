@@ -177,14 +177,14 @@ function stackBar(host,o){ /* o:{areas, segs:[{label,color,prov,vals:{area:v}}],
       A=axes(s,host,0,hi,o.fmt||gbpShort,A_.map(function(a){return XLAB[a];}),true);
   var bw=A.pw/A_.length*0.6;
   A_.forEach(function(a,i){
-    var x=A.x0+(i+0.5)/A_.length*A.pw-bw/2, acc=0, op=dimA(host,a);
+    var x=A.x0+(i+0.5)/A_.length*A.pw-bw/2, acc=0, op=o.nodim?1:dimA(host,a);
     o.segs.forEach(function(g){
       var v=g.vals[a]; if(v==null||v<=0)return;
       var y0=A.yFor(acc), y1=A.yFor(acc+v); acc+=v;
       var at={x:x,y:y1,width:bw,height:Math.max(0,y0-y1),fill:g.color,"fill-opacity":op};
       if(g.prov){at["fill-opacity"]=op*0.5;at.stroke=g.color;at["stroke-width"]=1;at["stroke-dasharray"]="3 2";}
       var r=el("rect",at);
-      hoverable(r,host,"<b>"+NM[a]+" — "+g.label+"</b>: "+gbpFull(v)+(g.prov?" · provisional, pending FOI":""));
+      hoverable(r,host,g.tip?g.tip(a):("<b>"+NM[a]+" — "+g.label+"</b>: "+gbpFull(v)+(g.prov?" · provisional, pending FOI":"")));
       s.appendChild(r);
     });
   });
@@ -277,11 +277,13 @@ function render(host,D,geo){
       panel("c-trend","Suspension rate over time","Local-authority suspension rate with North East and England, 2006/07 onward; "+yl+" is marked. The 2019/20 and 2020/21 dips reflect COVID school closures.",SRC)+
       panel("c-oneplus","Pupils suspended at least once, "+yl,"The share of pupils with one or more suspensions \u2014 how many children are affected, not how many suspensions.",SRC)+
       panel("c-phase","By school phase, "+yl,"Suspension rate in primary, secondary and special schools \u2014 the pressure sits in secondary."+scNote,SRC)+
+      (D.termly?panel("c-term","Within the year, "+D.termly.years[D.termly.years.length-1],"Autumn, spring and summer within the latest year \u2014 suspensions build through the autumn and spring terms. Termly data runs from 2016/17.",SRC):"")+
     '</div>'+
     '<div class="band"><h3>'+vicon("octagon-alert")+'Permanent exclusions</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
       panel("c-perm","Permanent exclusion rate, "+yl,"Permanent exclusions as a share of pupils \u2014 rarer than suspension.",SRC)+
       panel("c-perm-sen","Permanent exclusion by SEN, "+yl,"Permanent-exclusion rate by special educational need \u2014 pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
+      panel("c-perm-fsm","Permanent exclusion by free school meals, "+yl,"Permanent-exclusion rate for pupils eligible for free school meals against those not eligible.",SRC)+
     '</div>'+
     '<div class="band"><h3>'+vicon("layers")+'Why \u2014 reasons</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
@@ -297,10 +299,6 @@ function render(host,D,geo){
     '<div class="grid">'+
       panel("c-days","Days of learning lost per suspended pupil, "+yl,"Average school days a suspended pupil misses across the year. Collected from 2013/14.",SRC)+
     '</div>'+
-    (D.termly?('<div class="band"><h3>'+vicon("calendar")+'Within the year</h3><div class="rule"></div></div>'+
-    '<div class="grid">'+
-      panel("c-term","Suspension rate by term, "+D.termly.years[D.termly.years.length-1],"Autumn, spring and summer within the latest year \u2014 suspensions build through the autumn and spring terms. Termly data runs from 2016/17.",SRC)+
-    '</div>'):'')+
     '<div class="band"><h3>'+vicon("map-pin")+'Where \u2014 suspension rate</h3><div class="rule"></div></div>'+
     '<div class="maprow">'+
       '<div class="panel wide"><h3>Suspension rate across Tees Valley, '+yl+'</h3><p class="sub">Borough shading = suspension rate (need), floor = England ('+pctf(H.susp.rate.ENG[y])+'); North East region '+pctf(H.susp.rate.NE[y])+'. Darker is higher. Boundaries ONS LAD (GSS-keyed).</p>'+
@@ -314,7 +312,7 @@ function render(host,D,geo){
       '<div class="kpis">'+
         kpi("AP spent now, "+C.meta.year,gbpShort(C.annual.TV.total),"across the five boroughs — the annual cost the system already pays")+
         kpi("Lifetime cost, one year",gbpShort(C.excl.TV.lifetime.low)+"–"+gbpShort(C.excl.TV.lifetime.high),commas(C.excl.TV.perm)+" permanent exclusions in "+C.meta.year+" · IPPR estimate")+
-        kpi("Lifetime cost, 19 years",gbpShort(C.cumulative.TV.lifetime.low)+"–"+gbpShort(C.cumulative.TV.lifetime.high),commas(C.cumulative.TV.perm)+" exclusions since 2006/07 · IPPR estimate")+
+        kpi("Lifetime cost, all years",gbpShort(C.cumulative.TV.lifetime.low)+"–"+gbpShort(C.cumulative.TV.lifetime.high),commas(C.cumulative.TV.perm)+" exclusions since 2006/07 · IPPR estimate")+
       '</div>'+
       '<div class="grid">'+
         panel("c-cost-annual","Annual cost of alternative provision, "+C.meta.year,"What each council spends on AP now, from its Section 251 outturn: its local AP school, pupils placed in independent or out-of-area AP (provisional), hospital education, other support, and — for academised AP — the base place funding paid directly by government.",SRC251)+
@@ -366,6 +364,11 @@ function render(host,D,geo){
     {label:SNp[0],color:af(0),vals:chArr(D,"sen",SNp[0],"perm_rate",y),num:chArr(D,"sen",SNp[0],"perm_num",y),den:chArr(D,"sen",SNp[0],"den",y)},
     {label:SNp[1],color:af(3),vals:chArr(D,"sen",SNp[1],"perm_rate",y),num:chArr(D,"sen",SNp[1],"perm_num",y),den:chArr(D,"sen",SNp[1],"den",y)},
     {label:SNp[2],color:af(5),vals:chArr(D,"sen",SNp[2],"perm_rate",y),num:chArr(D,"sen",SNp[2],"perm_num",y),den:chArr(D,"sen",SNp[2],"den",y)}]});}
+  // FSM permanent-exclusion breakdown
+  var _pf=host.querySelector("#c-perm-fsm");
+  if(_pf){var FSp=D.characteristics.fsm.labels;groupedBar(_pf,{pct:true,unit:"exclusions",denunit:"pupils",groups:[
+    {label:FSp[0],color:af(1),vals:chArr(D,"fsm",FSp[0],"perm_rate",y),num:chArr(D,"fsm",FSp[0],"perm_num",y),den:chArr(D,"fsm",FSp[0],"den",y)},
+    {label:FSp[1],color:af(2),vals:chArr(D,"fsm",FSp[1],"perm_rate",y),num:chArr(D,"fsm",FSp[1],"perm_num",y),den:chArr(D,"fsm",FSp[1],"den",y)}]});}
   // Within the year (termly)
   var _tm=host.querySelector("#c-term");
   if(_tm&&D.termly){var TY=D.termly.years,tl=TY.length-1,TMS=D.termly.terms;
@@ -377,19 +380,20 @@ function render(host,D,geo){
   // Cost of exclusion
   if(C){
     var mk=function(f){var m={};BOR.forEach(function(b){m[b]=C.annual[b][f];});return m;};
-    stackBar(host.querySelector("#c-cost-annual"),{areas:BOR,
+    stackBar(host.querySelector("#c-cost-annual"),{areas:BOR,nodim:true,
       totals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].total;});return m;})(),segs:[
       {label:"Local AP",color:af(0),vals:mk("local")},
       {label:"Independent / out-of-area",color:af(3),prov:true,vals:mk("indep")},
       {label:"Hospital education",color:af(1),vals:mk("hosp")},
       {label:"Other support",color:af(2),vals:mk("other")},
       {label:"Base place (recouped)",color:af(5),vals:mk("base")}]});
-    stackBar(host.querySelector("#c-cost-perplace"),{areas:BOR,segs:[
+    stackBar(host.querySelector("#c-cost-perplace"),{areas:BOR,nodim:true,segs:[
       {label:"Cost per AP place",color:af(0),vals:(function(){var m={};BOR.forEach(function(b){m[b]=C.annual[b].per_place_local;});return m;})()}]});
-    stackBar(host.querySelector("#c-cost-life"),{areas:BOR,
+    var lifeTip=function(a){var l=C.excl[a].lifetime;return "<b>"+NM[a]+" \u2014 lifetime cost</b>: "+gbpFull(l.low)+" (conservative) to "+gbpFull(l.high)+" (headline) \u00b7 "+commas(C.excl[a].perm)+" exclusions \u00d7 IPPR estimate";};
+    stackBar(host.querySelector("#c-cost-life"),{areas:BOR,nodim:true,
       totals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?l.high:null;});return m;})(),segs:[
-      {label:"Conservative (\u00a3170k/pupil)",color:af(0),vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?l.low:null;});return m;})()},
-      {label:"To headline (\u00a3370k/pupil)",color:af(5),vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?(l.high-l.low):null;});return m;})()}]});
+      {label:"Conservative (\u00a3170k/pupil)",color:af(0),tip:lifeTip,vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?l.low:null;});return m;})()},
+      {label:"Up to \u00a3370k headline",color:af(5),tip:lifeTip,vals:(function(){var m={};BOR.forEach(function(b){var l=C.excl[b].lifetime;m[b]=l?(l.high-l.low):null;});return m;})()}]});
   }
   glossPanel(host.querySelector("#c-gloss"));
 }

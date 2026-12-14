@@ -1,5 +1,20 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.3.1
+Cost-section and layout refinements after first live review.
+
+- **Permanent exclusion by free school meals** — a third panel in the permanent-exclusions band,
+  alongside the by-SEN panel (FSM-eligible vs not eligible).
+- **"Within the year" paired with "By school phase"** — the termly panel now sits beside the phase
+  panel in the Suspensions band (where in the system / when in the year), rather than as a standalone
+  band lower down.
+- **Cost charts ignore the borough spotlight** — the annual-cost, cost-per-place and lifetime charts
+  now show all five boroughs at full strength, since the cross-borough comparison is the point.
+- **Lifetime tile relabelled** "Lifetime cost, all years" (was "19 years", which misread as an impact
+  horizon rather than the data span); the lifetime bar's upper segment now reads "Up to £370k headline"
+  and its tooltip gives the full conservative-to-headline range.
+- Spacing restored between the cost panels and the provisional independent-placements panel.
+
 ## 0.3.0
 Within-year view, SEN permanent exclusions, school counts, and a cost-of-exclusion section.
 

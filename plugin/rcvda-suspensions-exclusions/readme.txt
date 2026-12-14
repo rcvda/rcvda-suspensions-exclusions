@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: MIT
 
 A living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities.
@@ -12,7 +12,7 @@ Renders the Tees Valley suspensions & exclusions picture via the [rcvda_suspensi
 shortcode: KPI tiles and hand-built SVG charts — suspension rate, permanent-exclusion rate and the
 share of pupils suspended at least once by borough; the suspension-rate trend; a by-phase breakdown;
 reasons grouped into three families; breakdowns by sex, free school meals and SEN; days of learning
-lost; a within-year (termly) view; permanent exclusions by SEN; school counts; an indicative,
+lost; a within-year (termly) view; permanent exclusions by SEN and free school meals; school counts; an indicative,
 provisional cost-of-exclusion section; and a GSS-keyed choropleth of suspension rate as need. Redcar &
 Cleveland is spotlit by default.
 
@@ -36,6 +36,12 @@ placement counts are provisional pending Freedom of Information responses and ar
 [rcvda_suspensions_exclusions title="none"]      — suppress the masthead heading
 
 == Changelog ==
+
+= 0.3.1 =
+Cost-section and layout refinements after first live review: permanent exclusion by free school meals
+(beside the by-SEN panel); "Within the year" paired with "By school phase"; cost charts now show all five
+boroughs at full strength (ignore the spotlight); lifetime tile relabelled "all years" with a full-range
+tooltip; spacing restored around the provisional placements panel.
 
 = 0.3.0 =
 Within-year (termly) view, permanent exclusions by SEN, school counts, and a new cost-of-exclusion

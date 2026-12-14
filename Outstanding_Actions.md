@@ -47,9 +47,10 @@ per-place cost and lifetime figures are not provisional and need no change. The 
 
 ## N5. Visual polish (post-first-live)
 
-**Status:** OUTSTANDING — to review once live on the site.
+**Status:** DONE (0.3.1, 14/12/2026).
 
-Known cosmetic items to revisit against the live render: (a) the borough-spotlight dimming carries into
-the cost charts, muting the cross-borough comparison until "Tees Valley" is selected; (b) the lifetime
-range bar shows a conservative base plus an increment to the headline — the cap tooltip reads as the
-increment, not the total.
+Addressed after the first live review: the cost charts now ignore the borough spotlight (all five shown
+at full strength); the lifetime tile reads "all years" and its upper bar segment reads "Up to £370k
+headline" with a full-range tooltip; and spacing was restored between the cost panels and the provisional
+placements panel. Also in 0.3.1: permanent exclusion by free school meals added beside the by-SEN panel,
+and "Within the year" paired with "By school phase" in the Suspensions band.
