@@ -45,6 +45,22 @@ disclosure: replace the estimated counts with the returned figures in `build.py`
 per-place cost and lifetime figures are not provisional and need no change. The s251 model parameters
 (base place £10,000; IPPR £170k–£370k) live at the top of the data repo `build.py`.
 
+## N6. Glossary — cost / alternative-provision vocabulary
+
+**Status:** DONE (0.3.2, 14/12/2026).
+
+The cost section's vocabulary is now defined in the shared `rcvda-glossary`: eleven new terms — alternative
+provision, pupil referral unit, alternative provision academy, hospital education, independent / out-of-area
+alternative provision, Section 251, Dedicated Schools Grant, high needs funding, place funding, top-up
+funding and recoupment — scoped `rcvda`, `clr`, `bof` (not the Changing Futures strand lenses, so the four
+approved deep-dive reports are untouched). The statutory terms root to legislation.gov.uk (AP / PRU /
+hospital education → Education Act 1996 s.19; AP academy → Academies Act 2010 s.1C; Section 251 → ASCLA
+2009 s.251; DSG → Education Act 2002 s.14); the funding terms source to the DfE High needs funding
+operational guide. The same pass re-rooted four existing education terms to their Acts (EYFS → Childcare
+Act 2006 s.39; Key Stage 2 & 4 → Education Act 2002 Part 6; Careers Leader → Education Act 1997 s.42A;
+Fuel poverty → Warm Homes and Energy Conservation Act 2000 s.1), moving the prior gov.uk links to `org_ref`.
+`GLOSS_WIRE` now wires the eleven ids so they populate the glossary panel and auto-link in the cost prose.
+
 ## N5. Visual polish (post-first-live)
 
 **Status:** DONE (0.3.1, 14/12/2026).

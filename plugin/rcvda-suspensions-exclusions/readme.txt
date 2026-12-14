@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: MIT
 
 A living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities.
@@ -36,6 +36,12 @@ placement counts are provisional pending Freedom of Information responses and ar
 [rcvda_suspensions_exclusions title="none"]      — suppress the masthead heading
 
 == Changelog ==
+
+= 0.3.2 =
+Glossary: the cost-of-exclusion vocabulary — alternative provision, pupil referral unit, AP academy,
+hospital education, independent / out-of-area AP, Section 251, Dedicated Schools Grant, high needs
+funding, place funding, top-up funding and recoupment — is now defined in the dashboard glossary and
+auto-links in the cost section. Bundled glossary fallback refreshed. No data, chart or layout change.
 
 = 0.3.1 =
 Cost-section and layout refinements after first live review: permanent exclusion by free school meals

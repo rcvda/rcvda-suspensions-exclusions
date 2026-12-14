@@ -1,5 +1,17 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.3.2
+Glossary: the cost-of-exclusion vocabulary is now defined on the dashboard.
+
+- **Cost and alternative-provision terms wired to the glossary** — alternative provision, pupil
+  referral unit, alternative provision academy, hospital education, independent / out-of-area
+  alternative provision, Section 251, Dedicated Schools Grant, high needs funding, place funding,
+  top-up funding and recoupment now appear in the dashboard glossary and auto-link where they occur
+  in the cost section.
+- Sourced from the shared `rcvda` glossary feed (bundled fallback refreshed to match). The statutory
+  terms root to legislation.gov.uk; the funding terms to the DfE high needs operational guide.
+- No change to data, charts or layout.
+
 ## 0.3.1
 Cost-section and layout refinements after first live review.
 

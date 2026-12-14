@@ -401,7 +401,7 @@ function render(host,D,geo){
 function reKey(obj,field){var m={};AREAS.forEach(function(a){m[a]=obj[a]?obj[a][field]:null;});return m;}
 
 /* ---- glossary ---- */
-var GLOSS_WIRE=["suspension","permanent-exclusion","suspension-rate","one-plus-suspension-rate","persistent-disruptive-behaviour","free-school-meals","fsm-ever","special-educational-needs","ehc-plan","sen-support"];
+var GLOSS_WIRE=["suspension","permanent-exclusion","suspension-rate","one-plus-suspension-rate","persistent-disruptive-behaviour","free-school-meals","fsm-ever","special-educational-needs","ehc-plan","sen-support","alternative-provision","pupil-referral-unit","alternative-provision-academy","hospital-education","independent-alternative-provision","section-251","dedicated-schools-grant","high-needs-funding","place-funding","top-up-funding","recoupment"];
 var GMAP=null;
 function gesc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function buildGmap(g){
