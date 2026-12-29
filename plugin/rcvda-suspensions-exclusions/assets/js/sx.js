@@ -296,7 +296,7 @@ function render(host,D,geo){
     '</div>'+
     '<div class="band"><h3>'+vicon("users-round")+'Who \u2014 characteristics</h3><div class="rule"></div></div>'+
     '<div class="grid">'+
-      panel("c-sex","By sex, "+yl,"Suspension rate for boys and girls.",SRC)+
+      panel("c-sex","By sex, "+yl,"Suspension rate for girls and boys.",SRC)+
       panel("c-fsm","By free school meals, "+yl,"Pupils eligible for free school meals against those not eligible \u2014 current FSM eligibility.",SRC)+
       panel("c-sen","By special educational needs, "+yl,"Pupils with an EHC plan, on SEN support, and with no identified SEN.",SRC)+
     '</div>'+
@@ -355,8 +355,8 @@ function render(host,D,geo){
     {label:RF[2],color:af(4),vals:reArr(D,RF[2],"pct",y,"perm_"),num:reArr(D,RF[2],"num",y,"perm_"),den:reArr(D,null,"all",y,"perm_")}]});
   var SX=D.characteristics.sex.labels,FS=D.characteristics.fsm.labels,SN=D.characteristics.sen.labels;
   groupedBar(host.querySelector("#c-sex"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
-    {label:SX[0],color:af(0),vals:chArr(D,"sex",SX[0],"rate",y),num:chArr(D,"sex",SX[0],"num",y),den:chArr(D,"sex",SX[0],"den",y)},
-    {label:SX[1],color:af(3),vals:chArr(D,"sex",SX[1],"rate",y),num:chArr(D,"sex",SX[1],"num",y),den:chArr(D,"sex",SX[1],"den",y)}]});
+    {label:SX[1],color:af(0),vals:chArr(D,"sex",SX[1],"rate",y),num:chArr(D,"sex",SX[1],"num",y),den:chArr(D,"sex",SX[1],"den",y)},
+    {label:SX[0],color:af(1),vals:chArr(D,"sex",SX[0],"rate",y),num:chArr(D,"sex",SX[0],"num",y),den:chArr(D,"sex",SX[0],"den",y)}]});
   groupedBar(host.querySelector("#c-fsm"),{pct:true,unit:"suspensions",denunit:"pupils",groups:[
     {label:FS[0],color:af(1),vals:chArr(D,"fsm",FS[0],"rate",y),num:chArr(D,"fsm",FS[0],"num",y),den:chArr(D,"fsm",FS[0],"den",y)},
     {label:FS[1],color:af(2),vals:chArr(D,"fsm",FS[1],"rate",y),num:chArr(D,"fsm",FS[1],"num",y),den:chArr(D,"fsm",FS[1],"den",y)}]});

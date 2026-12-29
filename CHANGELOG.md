@@ -1,5 +1,8 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 0.3.4
+By-sex panel now lists female first and uses the DESIGN.md sex colours: female dark blue, male turquoise.
+
 ## 0.3.3
 Permanent exclusions by reason.
 

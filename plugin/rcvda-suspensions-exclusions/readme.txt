@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: MIT
 
 A living dashboard of school suspensions and permanent exclusions across the five Tees Valley authorities.
@@ -36,6 +36,9 @@ placement counts are provisional pending Freedom of Information responses and ar
 [rcvda_suspensions_exclusions title="none"]      — suppress the masthead heading
 
 == Changelog ==
+
+= 0.3.4 =
+By-sex panel now lists female first and uses the DESIGN.md sex colours: female dark blue, male turquoise.
 
 = 0.3.3 =
 Permanent exclusion by reason: a new panel in the permanent-exclusions band showing recorded reasons
