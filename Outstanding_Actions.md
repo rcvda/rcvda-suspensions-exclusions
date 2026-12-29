@@ -4,7 +4,7 @@ Plugin-level tracker for `rcvda-suspensions-exclusions` (per the Web Platform sp
 items live in the plugin's own repo, not the platform-wide tracker). Numbers are local to this file
 (**N** prefix).
 
-**Last updated:** 14 December 2026.
+**Last updated:** 29 December 2026.
 
 ## N1. Glossary terms — add suspensions/exclusions language to the canonical glossary
 
@@ -72,3 +72,10 @@ at full strength); the lifetime tile reads "all years" and its upper bar segment
 headline" with a full-range tooltip; and spacing was restored between the cost panels and the provisional
 placements panel. Also in 0.3.1: permanent exclusion by free school meals added beside the by-SEN panel,
 and "Within the year" paired with "By school phase" in the Suspensions band.
+
+## N7. By-sex panel — female-first, DESIGN.md sex colours
+
+**Status:** DONE (0.3.4, 29/12/2026).
+
+The "By sex" panel now lists female before male and uses the DESIGN.md sex colours (female dark
+blue, male turquoise), for consistency across the estate.
