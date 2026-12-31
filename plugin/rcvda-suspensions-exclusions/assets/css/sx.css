@@ -116,3 +116,4 @@ html[data-theme="dark"] .sxtip{background:#e8eef6;color:#0a1322;border-color:rgb
 .rcvda-sx .yritem-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
 .rcvda-sx .yritem:focus-visible{outline:2px solid var(--gl-link);outline-offset:-2px}
 @media (max-width:480px){.rcvda-sx .covtbl{font-size:12px}.rcvda-sx .covtbl th{text-transform:none;letter-spacing:0}.rcvda-sx .covtbl th,.rcvda-sx .covtbl td{padding-left:3px;padding-right:3px}.rcvda-sx .covtbl td:last-child{white-space:nowrap}.rcvda-sx .covtbl .bn{gap:5px}.rcvda-sx .covtbl .bn i{flex:none}}
+@media (max-width:600px){.rcvda-sx .borkey{position:static}}

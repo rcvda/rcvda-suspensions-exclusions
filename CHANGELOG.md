@@ -1,5 +1,9 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 2026-12-31 — v0.3.6 — Boroughs and year panel no longer covers the charts on phones
+
+- At 600px and narrower the Boroughs and year panel scrolls with the page. It wraps to four rows on a phone, so keeping it fixed hid the charts behind it. It stays fixed on wider screens.
+
 ## 2026-12-31 — v0.3.5 — Glossary explanations stay on screen
 
 - An explanation opened from a term near the right-hand edge now slides left to stay inside the window, 8px clear of either edge. On phones it ran off the screen and could not be read.
