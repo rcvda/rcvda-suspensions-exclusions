@@ -51,8 +51,9 @@ html[data-theme="dark"] .rcvda-sx{--gl-bg:#15233c;--gl-ink:#e8eef6;--gl-bd:#3349
 @media (prefers-color-scheme:dark){html:not([data-theme]) .rcvda-sx{--gl-bg:#15233c;--gl-ink:#e8eef6;--gl-bd:#33496c;--gl-sh:rgba(0,0,0,.45);--gl-link:#7aa3d4}}
 .rcvda-sx .gl{border-bottom:1px dotted var(--n-muted);cursor:help;position:relative}
 .rcvda-sx .gl:focus{outline:2px solid var(--gl-link);outline-offset:2px}
-.rcvda-sx .gl-pop{position:absolute;left:0;top:calc(100% + 7px);width:280px;max-width:80vw;z-index:60;background:var(--gl-bg);color:var(--gl-ink);border:1px solid var(--gl-bd);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px var(--gl-sh);font-size:12px;line-height:1.5;font-weight:400;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .12s,transform .12s;text-align:left;white-space:normal;pointer-events:none}
-.rcvda-sx .gl:hover .gl-pop,.rcvda-sx .gl:focus .gl-pop{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.rcvda-sx .gl-pop{position:absolute;left:0;top:calc(100% + 7px);width:280px;max-width:80vw;z-index:10000;background:var(--gl-bg);color:var(--gl-ink);border:1px solid var(--gl-bd);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px var(--gl-sh);font-size:12px;line-height:1.5;font-weight:400;display:none;text-align:left;white-space:normal}
+.rcvda-sx .gl:hover .gl-pop,.rcvda-sx .gl:focus .gl-pop,.rcvda-sx .gl:focus-within .gl-pop{display:block;animation:rcvda-sx-gl .12s}
+@keyframes rcvda-sx-gl{from{opacity:0}to{opacity:1}}
 .rcvda-sx .gl-pop .gl-t{display:block;font-weight:800;margin-bottom:4px}
 .rcvda-sx .gl-pop .gl-src{display:block;margin-top:7px;font-size:11px}
 .rcvda-sx .gl-pop .gl-src a{color:var(--gl-link);text-decoration:underline}
@@ -114,3 +115,4 @@ html[data-theme="dark"] .sxtip{background:#e8eef6;color:#0a1322;border-color:rgb
 .rcvda-sx .yritem.is-active{background:#2A3B72;color:#fff}
 .rcvda-sx .yritem-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
 .rcvda-sx .yritem:focus-visible{outline:2px solid var(--gl-link);outline-offset:-2px}
+@media (max-width:480px){.rcvda-sx .covtbl{font-size:12px}.rcvda-sx .covtbl th{text-transform:none;letter-spacing:0}.rcvda-sx .covtbl th,.rcvda-sx .covtbl td{padding-left:3px;padding-right:3px}.rcvda-sx .covtbl td:last-child{white-space:nowrap}.rcvda-sx .covtbl .bn{gap:5px}.rcvda-sx .covtbl .bn i{flex:none}}

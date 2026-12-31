@@ -1,5 +1,12 @@
 # Changelog — RCVDA Suspensions & Exclusions
 
+## 2026-12-31 — v0.3.5 — Glossary explanations stay on screen
+
+- An explanation opened from a term near the right-hand edge now slides left to stay inside the window, 8px clear of either edge. On phones it ran off the screen and could not be read.
+- Closed explanations no longer take up layout space, so they cannot widen the page on small screens.
+- An open explanation now sits above the floating "back to top" and accessibility buttons, which covered part of its text.
+- The independent alternative-provision table now fits inside its panel on phones.
+
 ## 0.3.4
 By-sex panel now lists female first and uses the DESIGN.md sex colours: female dark blue, male turquoise.
 

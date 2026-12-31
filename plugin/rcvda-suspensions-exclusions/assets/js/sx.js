@@ -437,6 +437,18 @@ function glchip(e,label){
   var src=e.source_url?'<span class="gl-src">Source: <a href="'+gesc(e.source_url)+'" target="_blank" rel="noopener">'+gesc(e.source||e.source_url)+'</a></span>':'';
   return '<span class="gl" tabindex="0">'+gesc(label)+'<span class="gl-pop"><b class="gl-t">'+gesc(e.term)+'</b>'+gesc(e.definition)+src+'</span></span>';
 }
+// Slide an open explanation sideways so it stays inside the window, 8px clear of either edge.
+function keepPopInView(e){
+  var gl=e.target.closest&&e.target.closest(".gl");if(!gl)return;
+  requestAnimationFrame(function(){
+    var pop=gl.querySelector(".gl-pop");if(!pop)return;
+    pop.style.left="";
+    var r=pop.getBoundingClientRect();if(!r.width)return;
+    var shift=Math.min(0,document.documentElement.clientWidth-8-r.right);
+    shift=Math.max(shift,8-r.left);
+    if(shift)pop.style.left=shift+"px";
+  });
+}
 function autoGlossEl(elm){
   var text=elm.textContent,marks=[],usedId={},usedPos=[];
   GMAP.list.forEach(function(it){if(usedId[it.e.id])return;var m=it.re.exec(text);if(!m)return;
@@ -454,6 +466,8 @@ function boot(host){
   var src=host.getAttribute("data-src"),fb=host.getAttribute("data-fallback"),gsrc=host.getAttribute("data-geo"),gfb=host.getAttribute("data-geo-fallback");
   var gls=host.getAttribute("data-gloss"),glfb=host.getAttribute("data-gloss-fallback");
   host.innerHTML='<div class="loading">Loading\u2026</div>';
+  host.addEventListener("mouseover",keepPopInView);
+  host.addEventListener("focusin",keepPopInView);
   function closeYear(){var w=host.querySelector(".yearsel-wrap.is-open");if(w){w.classList.remove("is-open");var t=w.querySelector(".yeartoggle");if(t)t.setAttribute("aria-expanded","false");}}
   host.addEventListener("click",function(e){
     var yt=e.target.closest(".yeartoggle");
